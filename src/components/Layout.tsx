@@ -1,4 +1,5 @@
-import { readChoices, selectionQuery } from '../lib/service-menu';
+import { useScrollReveal } from './useScrollReveal';
+import { readChoices, selectionState, selectionQuery } from '../lib/service-menu';
 import { media } from '../lib/media';
 import WhatsAppIcon from './WhatsAppIcon';
 import { useEffect, useRef, useState } from 'react';
@@ -19,6 +20,7 @@ interface LayoutProps {
 export default function Layout({ children }: LayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
+  useScrollReveal(location.pathname);
 
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -41,7 +43,10 @@ export default function Layout({ children }: LayoutProps) {
 
   const isActive = (path: string) => location.pathname === path ||
     (path === '/servicos' && location.pathname.startsWith('/servicos/'));
-  const order = selectionQuery(readChoices(new URLSearchParams(location.search)));
+  const selected = readChoices(new URLSearchParams(location.search), location.state);
+  const state = selectionState(selected);
+  const order = selectionQuery(selected);
+  const servicesPath = order ? '/servicos?' + order : '/servicos';
   const bookingPath = order ? '/agendar?' + order : '/agendar';
   const navLinks = [
     { to: '/', label: 'Início' },
@@ -71,7 +76,8 @@ export default function Layout({ children }: LayoutProps) {
                   return (
                     <Link
                       key={link.to}
-                      to={link.to === '/agendar' ? bookingPath : link.to}
+                      state={link.to === '/agendar' || link.to === '/servicos' ? state : undefined}
+                      to={link.to === '/agendar' ? bookingPath : link.to === '/servicos' ? servicesPath : link.to}
                       aria-current={active ? 'page' : undefined}
                       className={`px-4 py-2 text-xs uppercase tracking-[0.14em] transition-colors ${
                         active ? 'bg-white/10 text-white' : 'text-white/75 hover:bg-white/[0.06] hover:text-white'
@@ -85,7 +91,7 @@ export default function Layout({ children }: LayoutProps) {
 
               <div className="flex items-center gap-2">
                 <Link
-                  to={bookingPath}
+                  state={state} to={bookingPath}
                   onClick={() => setMobileMenuOpen(false)}
                   aria-current={location.pathname === '/agendar' ? 'page' : undefined}
                   className="hidden items-center border border-brand-accent/50 bg-brand-accent px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-brand-ink transition hover:bg-brand-secondary sm:inline-flex"
@@ -110,7 +116,8 @@ export default function Layout({ children }: LayoutProps) {
                   {navLinks.map((link) => (
                     <Link
                       key={link.to}
-                      to={link.to === '/agendar' ? bookingPath : link.to}
+                      state={link.to === '/agendar' || link.to === '/servicos' ? state : undefined}
+                      to={link.to === '/agendar' ? bookingPath : link.to === '/servicos' ? servicesPath : link.to}
                       onClick={() => setMobileMenuOpen(false)}
                       className={`flex items-center justify-between border-b border-white/[0.06] px-3 py-3.5 text-sm transition-colors last:border-b-0 ${
                         isActive(link.to) ? 'text-brand-secondary' : 'text-white/65 hover:text-white'
@@ -151,9 +158,9 @@ export default function Layout({ children }: LayoutProps) {
             <div className="md:col-span-3">
               <h3 className="mb-6 text-[10px] uppercase tracking-[0.24em] text-brand-secondary/70">Navegação</h3>
               <ul className="space-y-3 text-sm">
-                <li><Link to="/servicos" className="text-white/60 transition hover:text-white">Serviços</Link></li>
+                <li><Link state={state} to={servicesPath} className="text-white/60 transition hover:text-white">Serviços</Link></li>
                 <li><Link to="/galeria" className="text-white/60 transition hover:text-white">Galeria</Link></li>
-                <li><Link to={bookingPath} className="text-white/60 transition hover:text-white">Agendar</Link></li>
+                <li><Link state={state} to={bookingPath} className="text-white/60 transition hover:text-white">Agendar</Link></li>
                 <li><Link to="/contato" className="text-white/60 transition hover:text-white">Contato</Link></li>
               </ul>
             </div>

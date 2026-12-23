@@ -35,6 +35,17 @@ describe('acervo exclusivo para serviços', () => {
     expect(servicePhotos('Unhas', [item]).map(p => p.src)).toEqual(['/' + item.path]);
     expect(portfolio.gallery.map(p => p.src)).toEqual(before);
   });
+  it('identifica as ilustrações sem misturá-las às fotos de clientes', () => {
+    const wax = serviceGalleries[2];
+    expect(wax.slug).toBe('depilacao');
+    expect(wax.illustrative).toBe(true);
+    expect(wax.photos).toHaveLength(4);
+    for (const photo of wax.photos) {
+      expect(photo.alt).toContain('ilustrativa');
+      expect(portfolio.gallery.map(item => item.src)).not.toContain(photo.src);
+    }
+  });
+
   it('permite apenas derivados da categoria e pastas independentes', () => {
     const Unhas = { folder, items: [item] };
     expect(collectServiceAssets({ Cabelos: empty, Unhas })).toEqual([{ path: item.path, sha256: item.sha256 }]);

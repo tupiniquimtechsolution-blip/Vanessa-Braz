@@ -96,14 +96,26 @@ export const businessPhoneUrl = `tel:+${businessInfo.whatsapp}`;
 export const faqItems = [
   {
     question: 'Como faço para agendar um horário?',
-    answer: 'Acesse a página Agendar e escolha um dos canais oficiais. Informe o serviço de interesse e os melhores dias ou períodos para receber a confirmação.',
+    answer: 'Escolha os serviços, toque em Agendar e indique o dia e a hora que prefere. Confira a mensagem e envie pelo WhatsApp.',
   },
   {
-    question: 'Preciso criar uma conta neste site?',
-    answer: 'Não. Envie sua solicitação sem criar conta e aguarde a confirmação pelo canal de atendimento escolhido.',
+    question: 'Como sei se meu horário está confirmado?',
+    answer: 'A escolha no calendário é um pedido. Aguarde a Vanessa confirmar o dia e o horário na conversa pelo WhatsApp.',
   },
   {
-    question: 'Como confirmo valores e disponibilidade?',
-    answer: 'A Vanessa confirma a disponibilidade pelo WhatsApp ou Instagram e informa os valores pelo WhatsApp após o agendamento.',
+    question: 'Quais são as formas de pagamento?',
+    answer: 'A Vanessa informa as opções de pagamento pelo WhatsApp. Você pode perguntar na mesma conversa em que combinar o horário. Não há cobrança pelo site.',
+  },
+  {
+    question: 'Quando vou saber o valor dos serviços?',
+    answer: 'Após o agendamento, a Vanessa informa pelo WhatsApp o valor dos serviços que você escolheu.',
+  },
+  {
+    question: 'Posso combinar serviços na mesma visita?',
+    answer: 'Sim. Selecione os serviços de cabelos, unhas e depilação que deseja e envie um único pedido. A Vanessa verifica se há tempo para todos no dia escolhido.',
+  },
+  {
+    question: 'Como posso remarcar meu atendimento?',
+    answer: 'Escreva para a Vanessa pelo WhatsApp, informe o horário combinado e sugira outra data. Aguarde a confirmação da mudança.',
   },
 ];

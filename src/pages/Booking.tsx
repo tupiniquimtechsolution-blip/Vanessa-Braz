@@ -1,19 +1,19 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Check, Clock, Copy, Instagram, Scissors, Hand } from 'lucide-react';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import { Check, Clock, Copy, Instagram, Scissors, Hand, Droplets } from 'lucide-react';
 import { businessInfo, isPublicHandleConfigured, isWhatsAppConfigured } from '../lib/data';
 import type { CatalogService } from '../lib/catalog';
 import { loadPublicCatalog } from '../lib/public-catalog';
 import { buildBookingRequestMessage, buildWhatsAppBookingUrl, isValidBookingRequest } from '../lib/booking-request';
 
-import { menu, readChoices, selectionQuery, serviceSummary } from '../lib/service-menu';
+import { menu, readChoices, selectionState, selectionQuery, serviceSummary } from '../lib/service-menu';
 import BookingCalendar from '../components/BookingCalendar';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import { dateLabel, salonClock } from '../lib/calendar';
 
 export default function Booking() {
   const [searchParams] = useSearchParams();
-  const choices = readChoices(searchParams);
+  const choices = readChoices(searchParams, useLocation().state);
   const firstGroup = menu.find(group => group.items.some(item => item.id === choices[0]?.id));
   const [services, setServices] = useState<CatalogService[]>([]);
   const [name, setName] = useState('');
@@ -21,7 +21,7 @@ export default function Booking() {
   const [manualService, setManualService] = useState(() => {
     if (choices.length) return serviceSummary(choices);
     const area = searchParams.get('area');
-    return area === 'cabelos' ? 'Cabelos' : area === 'unhas' ? 'Unhas' : '';
+    return menu.find(group => group.slug === area)?.title ?? '';
   });
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
@@ -52,7 +52,8 @@ export default function Booking() {
   }, []);
   const minDate = now.date;
   const pastTime = date === minDate && time !== '' && time <= now.time;
-  const isComplete = !pastTime && isValidBookingRequest({ name, service: serviceName, date, time }, minDate);
+  const limit = Math.max(160, serviceSummary(choices).length);
+  const isComplete = !pastTime && isValidBookingRequest({ name, service: serviceName, date, time }, minDate, limit);
 
   const message = useMemo(
     () => buildBookingRequestMessage({ name, service: serviceName, date, time }),
@@ -110,10 +111,10 @@ export default function Booking() {
           {choices.length ? (
             <div className="chosen-booking">
               <label className="booking-field">Serviços escolhidos
-                <textarea rows={Math.max(2, Math.ceil(manualService.length / 28))} maxLength={160} value={manualService}
+                <textarea rows={Math.min(7, Math.max(2, Math.ceil(manualService.length / 28)))} maxLength={limit} value={manualService}
                   onChange={e => setManualService(e.target.value.replace(/[\r\n]+/g, ' '))} />
               </label>
-              <Link to={'/servicos/' + firstGroup?.slug + '?' + selectionQuery(choices)}>Rever seleção</Link>
+              <Link state={selectionState(choices)} to={'/servicos/' + firstGroup?.slug + '?' + selectionQuery(choices)}>Rever seleção</Link>
             </div>
           ) : services.length ? (
             <label className="booking-field">Serviço
@@ -125,14 +126,14 @@ export default function Booking() {
           ) : (
             <>
               <div className="service-picks" role="group" aria-label="Tipo de serviço">
-                {(['Cabelos', 'Unhas'] as const).map(area => (
+                {menu.map(({ title: area }) => (
                   <button key={area} aria-pressed={manualService === area} onClick={() => setManualService(area)}>
-                    {area === 'Cabelos' ? <Scissors size={17} /> : <Hand size={17} />}{area}
+                    {area === 'Cabelos' ? <Scissors size={17} /> : area === 'Unhas' ? <Hand size={17} /> : <Droplets size={17} />}{area}
                   </button>
                 ))}
               </div>
               <label className="booking-field">O que você quer fazer?
-                <input type="text" maxLength={160} value={manualService} onChange={e => setManualService(e.target.value)}
+                <input type="text" maxLength={limit} value={manualService} onChange={e => setManualService(e.target.value)}
                   placeholder="Descreva o serviço ou ajuste a escolha" />
               </label>
             </>

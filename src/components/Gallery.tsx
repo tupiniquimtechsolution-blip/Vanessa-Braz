@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, GalleryHorizontal, LayoutGrid, X } from 'lucide-react';
 import type { PortfolioImage } from '../lib/media';
 
-export default function Gallery({ images, service, to, allowGrid = false }: { images: PortfolioImage[] } & (
+export default function Gallery({ images, service, to, state, allowGrid = false }: { images: PortfolioImage[]; state?: string[] } & (
   | { service: PortfolioImage['category']; to: string; allowGrid?: never }
   | { service?: undefined; to?: undefined; allowGrid?: boolean }
 )) {
@@ -82,7 +82,7 @@ export default function Gallery({ images, service, to, allowGrid = false }: { im
         </div>
       )}
       {service ? (
-        <Link ref={node => { rail.current = node; }} to={to} aria-label={'Ver serviços de ' + service.toLowerCase()}
+        <Link ref={node => { rail.current = node; }} state={state} to={to} aria-label={'Ver serviços de ' + service.toLowerCase()}
           className="photo-rail scrollbar-hide" onKeyDown={event => {
             if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
             event.preventDefault();

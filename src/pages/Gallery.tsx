@@ -1,9 +1,11 @@
 import { ArrowRight, Camera } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { galleryImages } from '../lib/media';
+import { serviceGalleries } from '../lib/service-photos';
 import Gallery from '../components/Gallery';
 
 export default function GalleryPage() {
+  const waxing = serviceGalleries.find(album => album.slug === 'depilacao');
   return (
     <div className="salon-sections bg-brand-background">
       <section className="salon-grid bg-brand-ink text-white">
@@ -13,7 +15,7 @@ export default function GalleryPage() {
               <Camera size={19} />
               <p className="text-[10px] uppercase tracking-[0.24em]">Portfólio</p>
             </div>
-            <h1 className="font-display text-5xl font-light leading-[1.02] md:text-6xl">Cabelos e unhas</h1>
+            <h1 className="font-display text-5xl font-light leading-[1.02] md:text-6xl">Cabelos, unhas e depilação</h1>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
               Toque em uma foto para ampliar. Deslize ou use as setas para ver outros trabalhos.
             </p>
@@ -24,6 +26,16 @@ export default function GalleryPage() {
       <section className="bg-white py-8 md:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <Gallery images={galleryImages} allowGrid />
+          {waxing?.illustrative && (
+            <section className="wax-showcase" aria-label="Depilação">
+              <div>
+                <p className="salon-kicker">Imagens ilustrativas</p>
+                <h2 className="salon-title">Depilação</h2>
+                <Link to="/servicos/depilacao">Escolher áreas <ArrowRight size={17} /></Link>
+              </div>
+              <Gallery images={waxing.photos} />
+            </section>
+          )}
 
           <div className="mx-auto mt-20 max-w-2xl border-t border-brand-text/10 pt-10 text-center">
             <p className="text-sm leading-relaxed text-brand-muted">

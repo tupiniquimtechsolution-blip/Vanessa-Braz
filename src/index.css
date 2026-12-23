@@ -503,3 +503,78 @@ html:has(.photo-dialog[open]) { overflow: hidden; }
   .portfolio-grid > button:nth-child(12n+9) { grid-row: span 2; }
   .portfolio-grid > button:nth-last-child(-n+2) { grid-column: span 2; grid-row: span 2; }
 }
+
+/* Destaque sem repetir a imagem da abertura. */
+.salon-sections > .service-intro { background: #261b20; }
+.salon-sections > .service-intro::before { content: none; background: none; }
+.home-menu { display: flex; flex-wrap: wrap; column-gap: 1.6rem; margin-top: 1.25rem; }
+.home-menu a, .other-services a, .wax-showcase a {
+  display: inline-flex; align-items: center; gap: .65rem; min-height: 44px;
+  font-size: .92rem; color: var(--color-brand-wine);
+}
+.home-menu a { color: #f5d4db; border-bottom: 1px solid #a78188; }
+.home-menu a:hover { color: white; border-color: white; }
+.service-panels { grid-template-columns: minmax(0,1fr); }
+.service-panels .gallery-count { white-space: nowrap; }
+.service-panels .gallery-arrow { flex-shrink: 0; }
+.illustration-note { color: #695457; font-size: .82rem; }
+.wax-showcase {
+  display: grid; align-items: center; gap: 1.5rem; margin-top: clamp(3rem,6vw,5rem);
+  padding: clamp(1rem,3vw,2.5rem); background: #f8ede9;
+}
+.wax-showcase > * { min-width: 0; }
+.wax-showcase .salon-title { font-size: clamp(2.1rem,3.4vw,3.8rem); }
+.wax-showcase a, .other-services a { text-decoration: underline; text-underline-offset: 4px; }
+.section-jumps { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1.2rem; }
+.section-jumps button {
+  min-height: 44px; padding: .4rem .85rem; font-size: .85rem; cursor: pointer;
+  background: #fff9f7cf; color: var(--color-brand-wine); border: 1px solid #c6acae; border-radius: 28px;
+}
+.section-jumps button:hover { background: var(--color-brand-wine); color: white; }
+.service-heading {
+  width: 100%; padding: .6rem .25rem .7rem; border-bottom: 1px solid #a78589;
+  color: var(--color-brand-wine); font: 400 clamp(1.6rem,2.4vw,2rem)/1.15 var(--font-display);
+}
+.service-list:has(.service-heading) { border-top: 0; }
+.service-heading:focus, .selection-summary:focus { outline: 2px solid var(--color-brand-accent); outline-offset: 4px; }
+.other-services { display: flex; flex-direction: column; align-items: flex-start; margin-block: .7rem; }
+.other-services svg { flex-shrink: 0; }
+.jump-summary {
+  display: flex; gap: .6rem; align-items: center; justify-content: center; cursor: pointer;
+  position: sticky; z-index: 5; bottom: max(18px,env(safe-area-inset-bottom)); min-height: 48px;
+  margin: 1.25rem auto 0 0; padding: .7rem 1.25rem; border-radius: 2rem;
+  background: var(--color-brand-wine); color: white; box-shadow: 0 4px 16px #42222a42;
+}
+.service-picks { gap: .4rem; }
+.service-picks button { gap: .32rem; font-size: clamp(.77rem,2vw,.88rem); }
+@media (max-width: 24rem) {
+  .service-picks button { flex-direction: column; padding-block: .5rem; border-radius: 13px; }
+}
+@media (min-width: 48rem) {
+  .wax-showcase { grid-template-columns: minmax(13rem,1fr) 2fr; }
+  .selection-summary { position: sticky; top: calc(var(--nav-space) + 14px); }
+  .selection-names { max-height: 22vh; overflow-y: auto; }
+  .jump-summary { display: none; }
+}
+@media (min-width: 48rem) and (max-width: 63.99rem) {
+  .service-panels { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 2rem 1.4rem; }
+  .service-panels article:last-child { grid-column: 1/-1; width: calc(50% - .7rem); justify-self: center; }
+}
+@media (min-width: 64rem) {
+  .service-panels { grid-template-columns: repeat(3,minmax(0,1fr)); column-gap: clamp(1rem,2.2vw,2rem); }
+}
+@media (max-height: 760px) and (min-width: 48rem) {
+  .selection-photos img { height: 15vh; }
+  .selection-copy { padding: 1rem; }
+}
+@media (max-height: 650px) and (min-width: 48rem) {
+  .selection-photos { display: none; }
+}
+
+.service-heading > span {
+  display: flex; align-items: center; justify-content: space-between; gap: .6rem;
+}
+.service-heading img {
+  width: 56px; height: 56px; object-fit: cover; border-radius: 50%; flex: none;
+  border: 2px solid #fffaf7; box-shadow: 0 3px 10px #48212c24;
+}

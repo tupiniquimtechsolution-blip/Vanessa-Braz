@@ -36,10 +36,10 @@ export function buildWhatsAppBookingUrl(phone: string, message: string): string 
 }
 
 /** Valida preferências para montar a mensagem, não verifica disponibilidade nem reserva horários. */
-export function isValidBookingRequest(input: BookingRequestMessageInput, minDate: string): boolean {
+export function isValidBookingRequest(input: BookingRequestMessageInput, minDate: string, serviceLimit = 160): boolean {
   const name = input.name.trim();
   const service = input.service.trim();
-  if (!name || name.length > 100 || !service || service.length > 160) return false;
+  if (!name || name.length > 100 || !service || service.length > Math.min(serviceLimit, 1024)) return false;
   const hasControl = (value: string) => Array.from(value).some((char) => {
     const code = char.charCodeAt(0);
     return code <= 31 || code === 127 || code === 0x2028 || code === 0x2029;

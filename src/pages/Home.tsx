@@ -47,7 +47,7 @@ export default function Home() {
             </h1>
 
             <p className="mt-7 max-w-xl text-base leading-relaxed text-white/75 md:text-lg">
-              Veja os cabelos e as unhas de quem passou pelo salão. Se encontrar uma inspiração, fale com a Vanessa para combinar seu horário.
+              Conheça os serviços de cabelos, unhas e depilação. Escolha o que deseja e combine um horário com a Vanessa.
             </p>
 
             <div className="mt-9 flex flex-col gap-3 sm:flex-row">
@@ -73,8 +73,8 @@ export default function Home() {
                 <span className="mt-1 block text-sm text-white/75">Fotografia real</span>
               </div>
               <div className="bg-brand-ink px-4 py-4">
-                <span className="block text-[10px] uppercase tracking-[0.18em] text-white/65">Portfólio</span>
-                <span className="mt-1 block text-sm text-white/75">Cabelos e unhas</span>
+                <span className="block text-[10px] uppercase tracking-[0.18em] text-white/65">Serviços</span>
+                <span className="mt-1 block text-sm text-white/75">Cabelos, unhas e depilação</span>
               </div>
               <div className="bg-brand-ink px-4 py-4">
                 <span className="block text-[10px] uppercase tracking-[0.18em] text-white/65">Atendimento</span>
@@ -121,7 +121,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-brand-night text-white">
+      <section className="service-intro bg-brand-night text-white">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 md:py-28 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-12">
             <div className="lg:col-span-4">
@@ -136,11 +136,16 @@ export default function Home() {
               {services.length === 0 ? (
                 <div className="border border-white/10 bg-white/[0.025] p-7 md:p-10">
                   <p className="text-[10px] uppercase tracking-[0.22em] text-brand-accent">Atendimento</p>
-                  <h3 className="mt-3 font-display text-3xl font-light">Cabelos e unhas</h3>
+                  <h3 className="mt-3 font-display text-3xl font-light">Monte sua visita</h3>
                   <p className="mt-3 max-w-2xl text-sm leading-relaxed text-white/70">
-                    Você pode escolher uma referência entre os trabalhos do salão ou conversar pelo WhatsApp antes de decidir.
+                    Você pode incluir mais de um serviço no mesmo pedido.
                   </p>
-                  <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+                  <nav className="home-menu" aria-label="Categorias de serviços">
+                    <Link to="/servicos/cabelos">Cabelos <ArrowRight size={16} /></Link>
+                    <Link to="/servicos/unhas">Unhas <ArrowRight size={16} /></Link>
+                    <Link to="/servicos/depilacao">Depilação <ArrowRight size={16} /></Link>
+                  </nav>
+                  <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     {whatsappUrl && (
                       <a
                         href={whatsappUrl}
@@ -191,10 +196,10 @@ export default function Home() {
           <div className="mb-12 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
               <p className="text-[10px] uppercase tracking-[0.26em] text-brand-wine">Acabamento em foco</p>
-              <h2 className="mt-3 max-w-3xl font-display text-4xl font-light md:text-5xl">Do movimento dos fios à cor das unhas.</h2>
+              <h2 className="mt-3 max-w-3xl font-display text-4xl font-light md:text-5xl">Detalhes que fazem diferença.</h2>
             </div>
             <p className="max-w-md text-sm leading-relaxed text-brand-muted">
-              Observe as pontas, os reflexos e os detalhes do esmalte. Qual deles combina com você?
+              Explore os trabalhos do salão e escolha uma referência para a sua próxima visita.
             </p>
           </div>
 
@@ -272,12 +277,12 @@ export default function Home() {
             <p className="text-[10px] uppercase tracking-[0.26em] text-brand-wine">Dúvidas</p>
             <h2 className="mt-3 font-display text-4xl font-light md:text-5xl">Perguntas frequentes</h2>
             <p className="mt-4 text-sm leading-relaxed text-brand-muted">
-              Informações objetivas para você escolher o melhor canal e confirmar seu atendimento.
+              Veja como combinar os serviços, confirmar seu horário e consultar as formas de pagamento.
             </p>
           </div>
 
           <div className="lg:col-span-7 lg:col-start-6">
-            <div className="divide-y divide-brand-text/10 border-y border-brand-text/10">
+            <div className="faq-list divide-y divide-brand-text/10 border-y border-brand-text/10">
               {faqItems.map((item, index) => {
                 const open = openFaq === index;
                 return (

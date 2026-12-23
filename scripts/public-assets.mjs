@@ -34,7 +34,8 @@ const albums = JSON.parse(readFileSync(new URL('../src/lib/service-albums.json',
 export function collectServiceAssets(collections) {
   const sources = new Set([selection.folder]);
   const files = new Set();
-  return ['Cabelos', 'Unhas'].flatMap((category) => {
+  return ['Cabelos', 'Unhas', 'Depilação'].flatMap((category) => {
+    if (category === 'Depilação' && !collections[category]) return [];
     const { folder, items } = collections[category];
     if (!folder && items.length === 0) return [];
     if (!/^https:\/\/drive\.google\.com\/drive\/folders\/[a-zA-Z0-9_-]+$/.test(folder) || sources.has(folder)) {
@@ -42,7 +43,7 @@ export function collectServiceAssets(collections) {
     }
     sources.add(folder);
     return items.map(({ path, sha256, alt }) => {
-      if (!path?.startsWith('media/services/' + category.toLowerCase() + '/') ||
+      if (!path?.startsWith('media/services/' + (category === 'Depilação' ? 'depilacao' : category.toLowerCase()) + '/') ||
           !/^[a-zA-Z0-9_-]+\.(jpe?g|webp|png)$/.test(path.split('/').slice(3).join('/')) ||
           !alt?.trim() || !/^[a-f0-9]{64}$/.test(sha256) || files.has(path)) {
         throw new Error('Foto de serviço inválida ou repetida');
@@ -55,7 +56,8 @@ export function collectServiceAssets(collections) {
 }
 
 export const serviceAssets = collectServiceAssets(albums);
-export const assets = [...portfolioAssets, ...serviceAssets];
+const illustrations = JSON.parse(readFileSync(new URL('../src/lib/wax-illustrations.json', import.meta.url), 'utf8'));
+export const assets = [...portfolioAssets, ...serviceAssets, ...(albums['Depilação'].items.length ? [] : illustrations)];
 
 export function verifyBytes(bytes, sha256, name) {
   if (assertPublishable(bytes) !== sha256) {
@@ -88,7 +90,7 @@ export function publicAssets() {
     apply: 'build',
     generateBundle() {
       for (const { path, sha256 } of assets) {
-        if (!/^(brand|media\/(source\/images|optimized\/web|services\/(?:cabelos|unhas)))\/[\w .()-]+\.(jpe?g|webp|png)$/.test(path)) {
+        if (!/^(brand|media\/(source\/images|optimized\/web|services\/(?:cabelos|unhas|depilacao)))\/[\w .()-]+\.(jpe?g|webp|png)$/.test(path)) {
           throw new Error('Caminho de publicação inválido: ' + path);
         }
         const source = readFileSync(join('apps/web/public', path));

@@ -46,7 +46,7 @@ export const nonShowcaseHairImages = [
 export type PortfolioImage = {
   src: string;
   alt: string;
-  category: 'Cabelos' | 'Unhas';
+  category: 'Cabelos' | 'Unhas' | 'Depilação';
   group: string;
 };
 
