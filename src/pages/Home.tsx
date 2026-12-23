@@ -16,7 +16,8 @@ import {
   isWhatsAppConfigured,
 } from '../lib/data';
 import { galleryImages, treatedHairImages } from '../lib/media';
-import { loadCatalog, type CatalogService } from '../lib/catalog';
+import type { CatalogService } from '../lib/catalog';
+import { loadPublicCatalog } from '../lib/public-catalog';
 import { formatCurrency } from '../lib/store';
 
 const showcaseImages = treatedHairImages.slice(0, 6);
@@ -26,7 +27,7 @@ export default function Home() {
   const [services, setServices] = useState<CatalogService[]>([]);
 
   useEffect(() => {
-    void loadCatalog().then((catalog) => setServices(catalog.services));
+    void loadPublicCatalog().then((catalog) => setServices(catalog.services));
   }, []);
 
   const whatsappUrl = isWhatsAppConfigured(businessInfo.whatsapp)

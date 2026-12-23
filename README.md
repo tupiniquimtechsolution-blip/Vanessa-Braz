@@ -1,90 +1,47 @@
 # Vanessa Braz — Beleza & Autoestima
 
-> Aplicação web profissional para gestão de beleza e autoestima com agendamento online, área do cliente e painel administrativo.
+Site independente (standalone) da Vanessa Braz, com vitrine, galeria, serviços e solicitação de agendamento **manual**.
 
-## Objetivo
+## Escopo vigente — 23/12/2026
 
-Fornecer uma experiência digital completa para clientes e administradores, incluindo site público, motor de agendamento, área do cliente, painel administrativo, LGPD e integrações de pagamento.
+- O site funciona sem Sistema-SaaS-Geral, Supabase, login ou pagamentos.
+- A solicitação coleta nome, serviço, data e horário de preferência no navegador e compõe uma mensagem para WhatsApp ou Instagram. O salão confirma a disponibilidade; não há reserva automática.
+- O catálogo público é versionado em `src/lib/data.ts` e só recebe dados comerciais confirmados. Se vazio, o visitante informa o serviço desejado.
+- A UI e a biblioteca de mídia da revisão visual do PR #8 são preservadas.
+- Backend, Supabase, Auth, RLS, administração e integração Mercado Pago históricos permanecem no repositório, inativos no site público. Stripe e Vercel são opcionais e não configurados neste ciclo.
+- Política de custo: zero custo adicional fixo, sem contratação nem ativação de serviços pagos.
 
-## Stack
+## Stack e execução
 
-| Camada | Tecnologia |
-|---|---|
-| Frontend | React 18 + TypeScript |
-| Build | Vite 6 |
-| Styling | Tailwind CSS 4 |
-| Routing | React Router 6 |
-| Auth / Database | Supabase |
-| Payments | Mercado Pago / modo demo |
-| Hosting | Cloudflare Workers + Static Assets |
-
-## Execução local
+React 18, TypeScript, Vite 6, Tailwind CSS 4 e React Router 6. Node >= 22.
 
 ```bash
 npm ci
-npm run typecheck
+npm run dev
 npm run lint
+npm run typecheck
 npm test
+npm run test:security
+npm run test:postgres
 npm run build
 ```
 
-## Cloudflare Workers
+Os testes do PostgreSQL usam banco descartável, nunca remoto de produção. O gate de CI mantém os testes históricos do backend.
 
-O repositório possui `wrangler.jsonc` como configuração de deploy. O frontend é uma SPA e o Worker publica `./dist` com fallback de navegação para `index.html`.
+## Hospedagem
 
-Configuração recomendada em Workers Builds:
+Cloudflare Workers Static Assets: `wrangler.jsonc` serve `dist` e mantém o fallback SPA. A revisão de desenvolvimento não autoriza publicação.
 
-```text
-Production branch: arena/01a0a695-vanessa-braz
-Root directory: /
-Build command: npm run build
-Deploy command: npx wrangler deploy
-```
+- Branch histórica documentada de produção: `chatgpt/clandestine-layout-refresh`. Confirmar configuração real no painel Cloudflare antes de qualquer alteração.
+- A branch de consolidação é isolada. Não executar `wrangler deploy`, alterar DNS ou realizar merge sem autorização.
+- Nenhuma variável Supabase ou pagamento é necessária para o modo manual. `.env.example` documenta apenas configurações opcionais e legadas; nunca colocar segredos no bundle público.
+- Rotas públicas: /, /servicos, /galeria, /agendar, /contato, /politica-de-privacidade e /termos. Rotas legadas de login/conta/admin redirecionam sem montar Auth.
 
-Também existe o comando reprodutível:
+## Decisões e continuidade
 
-```bash
-npm run deploy:cloudflare
-```
+- [ADR 0004 — Standalone e agendamento manual](docs/adr/0004-standalone-manual-booking.md)
+- [Checkpoint de consolidação](docs/handoffs/VANESSA-STANDALONE-20261223.md)
+- [Issue #7 — RC de finalização](https://github.com/tupiniquimtechsolution-blip/Vanessa-Braz/issues/7)
+- [Issue #6 — gates históricos](https://github.com/tupiniquimtechsolution-blip/Vanessa-Braz/issues/6)
 
-que executa o build antes do deploy.
-
-## Variáveis de ambiente
-
-Variáveis browser-safe usadas pelo Vite:
-
-```env
-VITE_APP_URL=
-VITE_SUPABASE_URL=
-VITE_SUPABASE_ANON_KEY=
-VITE_PAYMENT_PROVIDER=demo
-VITE_DEMO_CATALOG=false
-```
-
-Segredos de servidor/Edge Functions **não** devem receber prefixo `VITE_` e não devem ser expostos no bundle do navegador:
-
-```env
-SUPABASE_SERVICE_ROLE_KEY=
-PAYMENT_PROVIDER=demo
-MERCADOPAGO_ACCESS_TOKEN=
-MERCADOPAGO_WEBHOOK_SECRET=
-```
-
-## Segurança
-
-- Service Role Key permanece server-side only.
-- A aplicação rejeita exposição de chaves com identificação `service-role` no ambiente cliente.
-- RLS, autenticação e isolamento devem continuar validados pelos testes Postgres/segurança antes de alterações de produção.
-- `.wrangler/`, `.dev.vars*` e arquivos `.env*` locais ficam fora do Git.
-
-## Rotas SPA
-
-O frontend utiliza `BrowserRouter`, portanto o deploy Cloudflare usa `not_found_handling: "single-page-application"`. Isso permite abrir e atualizar diretamente rotas como `/agendar`, `/login`, `/minha-conta` e `/admin` sem retornar 404 do host.
-
-## CI
-
-A branch de produção deve manter verdes os gates de typecheck, lint, testes e build antes de ser considerada pronta para publicação.
-
----
-
-Projeto desenvolvido seguindo padrões Tupiniquim de arquitetura, segurança e governança.
+As páginas legais continuam em revisão e a concordância com a publicação/uso das mídias, preços, horários e localização completa precisa ser confirmada. O aceite deste candidato depende de teste e revisão do proprietário.

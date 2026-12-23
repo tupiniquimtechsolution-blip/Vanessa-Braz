@@ -3,7 +3,8 @@ import { ArrowRight, Clock, Instagram, MessageCircle, Sparkles } from 'lucide-re
 import { useEffect, useState } from 'react';
 import { formatCurrency } from '../lib/store';
 import { detailImages } from '../lib/media';
-import { loadCatalog, type CatalogService } from '../lib/catalog';
+import type { CatalogService } from '../lib/catalog';
+import { loadPublicCatalog } from '../lib/public-catalog';
 import { businessInfo, isPublicHandleConfigured, isWhatsAppConfigured } from '../lib/data';
 
 export default function Services() {
@@ -11,7 +12,7 @@ export default function Services() {
   const [services, setServices] = useState<CatalogService[]>([]);
 
   useEffect(() => {
-    void loadCatalog().then((catalog) => setServices(catalog.services));
+    void loadPublicCatalog().then((catalog) => setServices(catalog.services));
   }, []);
 
   const categories = [...new Set(services.map((item) => item.category))];

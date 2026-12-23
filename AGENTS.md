@@ -1,7 +1,7 @@
 # AGENTS.md — Vanessa Braz — Beleza & Autoestima
 
-## MISSÃO
-Construir uma aplicação web profissional para gestão de beleza e autoestima, com agendamento online, área do cliente, painel administrativo e pagamentos — seguindo padrões Tupiniquim de segurança, qualidade e governança.
+## MISSÃO VIGENTE — 23/12/2026
+Finalizar o site público standalone da Vanessa Braz, preservando UI, acervo e infraestrutura existente. O agendamento é manual pelos canais oficiais, sem conta, banco de dados obrigatório, cobrança ou dependência do Sistema-SaaS-Geral. O backend histórico é preservado, não ativado automaticamente. Cloudflare é preferencial; Supabase, Stripe e Vercel só quando necessários, com cota e autorização. Leia o ADR 0004.
 
 ## LEITURA OBRIGATÓRIA
 1. `AGENTS.md` (este arquivo)
@@ -13,10 +13,8 @@ Construir uma aplicação web profissional para gestão de beleza e autoestima, 
 
 ## ESCOPO
 - Site público (home, serviços, galeria, contato)
-- Motor de agendamento persistido
-- Autenticação real (Supabase Auth)
-- Área do cliente e admin com RLS
-- Pagamentos (DemoProvider → Mercado Pago sandbox)
+- Solicitação de agendamento manual sem persistência server-side
+- Backend/Auth/área cliente/admin/RLS/pagamentos históricos: preservação, somente reativar por delegação futura autorizada
 - LGPD (consentimentos separados)
 - CI, CodeQL, Dependabot
 
@@ -79,7 +77,7 @@ npm run build
 
 ## GITHUB
 - Repositório: `tupiniquimtechsolution-blip/Vanessa-Braz`
-- Branch desta sessão: `arena/01a0a695-vanessa-braz`
+- Base da consolidação: `chatgpt/clandestine-layout-refresh` @ `6bf8a704c4dc95feff3667d3b0bbfeb3aee1fec3`; trabalhar em branch isolada
 - PR: não mergear `main` sem auditoria
 - CI: `.github/workflows/ci.yml`
 - CodeQL: `.github/workflows/codeql.yml`

@@ -22,7 +22,7 @@ function App() {
         <Route path="/politica-de-privacidade" element={<Layout><Privacy /></Layout>} />
         <Route path="/termos" element={<Layout><Terms /></Layout>} />
 
-        {/* Identidade e áreas autenticadas serão fornecidas pelo Sistema-SaaS-Geral. */}
+        {/* MVP standalone: rotas autenticadas preservadas como redirecionamentos, sem montar Auth. */}
         <Route path="/login" element={<Navigate to="/agendar" replace />} />
         <Route path="/cadastro" element={<Navigate to="/agendar" replace />} />
         <Route path="/recuperar-senha" element={<Navigate to="/agendar" replace />} />

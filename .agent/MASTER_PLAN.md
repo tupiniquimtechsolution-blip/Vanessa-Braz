@@ -1,6 +1,9 @@
 # MASTER_PLAN.md — Vanessa Braz
 
-## FASES
+## ESCOPO VIGENTE — 23/12/2026
+Site standalone e solicitação manual via WhatsApp/Instagram. Priorizar consolidação da revisão visual, catálogo real, testes, conteúdo, autorização de mídia e publicação Cloudflare controlada. Backend, Auth, agenda transacional, pagamentos, banco e área administrativa permanecem no histórico técnico para avaliação futura, fora do gate funcional do MVP manual, mas seus gates de regressão existentes devem ser preservados. Não usar o SaaS Geral.
+
+## FASES HISTÓRICAS (preservadas; não indicam ativação no MVP)
 
 ### FASE 0–6 — Frontend editorial ✅
 Direção editorial e acervo fornecido preservados. Claims públicas e comerciais sem confirmação foram neutralizadas, sem redesenho.

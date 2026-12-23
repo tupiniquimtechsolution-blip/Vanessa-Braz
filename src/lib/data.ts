@@ -86,7 +86,7 @@ export const faqItems = [
   },
   {
     question: 'Preciso criar uma conta neste site?',
-    answer: 'Não. Este site não cria um cadastro separado. Quando a área digital integrada estiver disponível, o acesso será feito pela plataforma central do negócio.',
+    answer: 'Não. Envie sua solicitação sem criar conta e aguarde a confirmação pelo canal de atendimento escolhido.',
   },
   {
     question: 'Como confirmo valores e disponibilidade?',

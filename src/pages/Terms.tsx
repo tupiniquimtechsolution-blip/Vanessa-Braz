@@ -38,16 +38,14 @@ export default function Terms() {
           <section>
             <h2 className="font-display text-xl font-semibold text-brand-primary">3. Agendamentos</h2>
             <p>
-              Quando o agendamento estiver disponível, as regras aplicáveis de confirmação,
-              alteração, cancelamento e comparecimento serão informadas antes da conclusão.
+              Data e horário informados no site são preferências, não reservas. A disponibilidade, confirmação e eventuais alterações devem ser verificadas diretamente com o salão.
             </p>
           </section>
 
           <section>
             <h2 className="font-display text-xl font-semibold text-brand-primary">4. Pagamentos</h2>
             <p>
-              As formas de pagamento, os valores e o momento de cobrança serão confirmados no
-              fluxo de agendamento ou em comunicação oficial antes da contratação.
+              O site não realiza pagamentos online nesta etapa. Valores, formas de pagamento e eventuais condições são tratados pelos canais oficiais antes da contratação.
             </p>
           </section>
 

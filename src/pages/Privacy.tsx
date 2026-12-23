@@ -29,9 +29,7 @@ export default function Privacy() {
           <section>
             <h2 className="font-display text-xl font-semibold text-brand-primary">2. Dados no fluxo</h2>
             <p>
-              Quando configurado, o aplicativo pode solicitar dados necessários para criar conta e
-              agendamento, como nome, e-mail, telefone e informações da reserva. Não há declaração
-              nesta página sobre coleta adicional enquanto a configuração de produção estiver pendente.
+              A solicitação manual utiliza nome, serviço, data e horário de interesse para compor uma mensagem no navegador. Este fluxo não cria contas, nem grava a solicitação em um banco do site. Ao abrir o WhatsApp, a mensagem é incluída no link; para o Instagram, ela é copiada para que você possa colar e enviar pelo Direct.
             </p>
           </section>
 
@@ -46,9 +44,7 @@ export default function Privacy() {
           <section>
             <h2 className="font-display text-xl font-semibold text-brand-primary">4. Consentimentos</h2>
             <p>
-              O fluxo técnico separa o consentimento operacional dos consentimentos opcionais de
-              marketing e de uso de imagem. Os textos e as condições de publicação desses
-              consentimentos serão confirmados antes da operação pública.
+              O formulário de solicitação não pede consentimento para marketing ou uso de imagem. Os canais externos possuem práticas próprias de tratamento de dados. A versão definitiva desta política e as informações do responsável serão confirmadas antes da homologação.
             </p>
           </section>
 

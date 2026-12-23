@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Standalone — 2026-12-23
+- ADR 0004: site independente, agendamento manual e Cloudflare preferencial, sem Supabase obrigatório.
+- Catálogo público local e confirmado; AuthProvider não montado no site público. Backend histórico preservado.
+- Validação de solicitação e fallback de cópia; textos de operação manual sem promessa de reserva.
+- Testes de isolamento da variante standalone sem suprimir gates existentes.
+
 ### Changed
 - Home, navegação, footer e galeria receberam uma nova direção visual inspirada na composição escura/editorial do template `Northstrix/clandestine-beauty-salon-landing-page-template`, com paleta própria Vanessa Braz em preto/vinho, rosé e champagne.
 - A vitrine pública de mídia passou a priorizar cabelos tratados/finalizados; registros de processo com cabelo desalinhado permanecem preservados no acervo, mas fora da seleção padrão.
