@@ -9,6 +9,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "check:drive": "node scripts/check-drive.mjs",
+    "check:preview": "node scripts/check-preview.mjs",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src tests --max-warnings=0",

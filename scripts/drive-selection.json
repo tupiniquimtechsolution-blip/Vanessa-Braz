@@ -1,0 +1,97 @@
+{
+  "folder": "https://drive.google.com/drive/folders/16dGWA3s7DInFaQQ1y76Sij8SWNpfEbMI",
+  "items": [
+    {
+      "original": "logo.jpg",
+      "sha256": "783130c6c4e2fd796cd942b6ac9ea41b5b3ac1cd7b13f7b31dd55900e62fa321",
+      "outputs": [
+        {
+          "path": "brand/favicon.png",
+          "sha256": "88b97df77bc6e8cf252b2640dd360190adb827f20e7af9f3d77e1bb87f95ece3"
+        },
+        {
+          "path": "brand/vanessa-braz.webp",
+          "sha256": "adfc58e4292bafcdd11ed13e19a10a20bce01066e5860c4e9ff5ebf5fc47a8bb"
+        }
+      ]
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.24.30.jpeg",
+      "sha256": "df8e25a1d4e22af544d8b4c5910eceef2486f6a3eb66c3c91a7b784f793c494f",
+      "outputs": [
+        {
+          "path": "media/optimized/web/WhatsApp-Image-2026-09-12-at-10.24.30-df8e25a1.webp",
+          "sha256": "c84f3519c1d57aea7fa3f6750d06367df2b99020c0980e0746f1fa079b27e46a"
+        }
+      ]
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.26.30.jpeg",
+      "sha256": "606cc281290b934ddd6227af82bb32849f08ced3c8cdd60007e6d0718e7a99ed",
+      "outputs": [
+        {
+          "path": "media/optimized/web/WhatsApp-Image-2026-09-12-at-10.26.30-606cc281.webp",
+          "sha256": "746a52149a6775e13464441aceb488442b54da1202119adaf3319bfa50408793"
+        }
+      ]
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.26.31.jpeg",
+      "sha256": "d476f46820584810f2f231f60521dc1c0d7c6c6d2d6f3a72a6e1d12c030f3a2b",
+      "outputs": [
+        {
+          "path": "media/optimized/web/WhatsApp-Image-2026-09-12-at-10.26.31-d476f468.webp",
+          "sha256": "af2e80fc19d58852595b33dc4fa7f6ba023abbbda1b5e53a2c6a848cae8e53b0"
+        }
+      ]
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.26.32.jpeg",
+      "sha256": "bde00ee6e488cabfcb246c310551ae42dbed9312ac059f243982785e51b036c0"
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.26.38.jpeg",
+      "sha256": "799dfd8a605d1d463b0ebd9db63479c4a7dd430f461a087d2e4afdb07ff29bc4"
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.26.40.jpeg",
+      "sha256": "47b249e5907e2197324b41c08a445758e3c7cf1a5afb27b22761764d5e40a34d"
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.26.43.jpeg",
+      "sha256": "bf400f404386ccda70f65f3a6b03fd70bd6380fa5c57aedcee960441c87f5756"
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.26.47 (1).jpeg",
+      "sha256": "97ffd28d92fd07ae23f889015b87cb411479371d2746fe4b8b7b233fc1a0e1c1"
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.26.51.jpeg",
+      "sha256": "7310445067521ce1b50b70881bfa878c7d481313df314442cfecb31caf224e28"
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.26.52.jpeg",
+      "sha256": "6435adabc2edcfc3b2d45c34ab396abfcbc66afc24b7c10a562650ecf9cf3c69"
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.53.04.jpeg",
+      "sha256": "8e7252c4739ad5f7c102f0fd220dfcdd19ecae58bea53ba1b53a6a681a4917c0"
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.53.29.jpeg",
+      "sha256": "f75a326da38859c3ace99f6f936e0b76dab0e57992bffa14deb240c430507649"
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.53.33.jpeg",
+      "sha256": "c5f8bdd5751c71d6cfb2c88860cff6763de11e33d3a6218b9314706e722c99a3"
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.53.45.jpeg",
+      "sha256": "7207267afacbd9c8e2a28c78a01aa65c3082a8d7a956a9b4858e320c762b8759"
+    },
+    {
+      "original": "WhatsApp Image 2026-09-12 at 10.53.48.jpeg",
+      "sha256": "8112dfbbde994f706839f9a7f44c11a39929803e651355c5e5b506100027ae57"
+    }
+  ]
+}
