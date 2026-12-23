@@ -5,7 +5,7 @@ import Gallery from '../components/Gallery';
 
 export default function GalleryPage() {
   return (
-    <div className="bg-brand-background">
+    <div className="salon-sections bg-brand-background">
       <section className="salon-grid bg-brand-ink text-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-24 lg:px-8">
           <div className="max-w-3xl">

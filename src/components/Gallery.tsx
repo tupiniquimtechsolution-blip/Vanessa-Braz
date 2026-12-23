@@ -1,12 +1,13 @@
+import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { PortfolioImage } from '../lib/media';
 
-export default function Gallery({ images, service }: {
-  images: PortfolioImage[];
-  service?: PortfolioImage['category'];
-}) {
-  const rail = useRef<HTMLDivElement>(null);
+export default function Gallery({ images, service, to }: { images: PortfolioImage[] } & (
+  | { service: PortfolioImage['category']; to: string }
+  | { service?: undefined; to?: undefined }
+)) {
+  const rail = useRef<HTMLDivElement | HTMLAnchorElement | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
   const [active, setActive] = useState(0);
@@ -68,64 +69,81 @@ export default function Gallery({ images, service }: {
           <ChevronRight aria-hidden />
         </button>
       </div>
-      <div ref={rail} className="photo-rail scrollbar-hide" onKeyDown={(event) => {
-        const step = event.key === 'ArrowLeft' || (service && event.key === 'ArrowUp') ? -1
-          : event.key === 'ArrowRight' || (service && event.key === 'ArrowDown') ? 1 : 0;
-        if (!step) return;
-        event.preventDefault();
-        const items = Array.from(event.currentTarget.querySelectorAll('button'));
-        const next = (items.indexOf(event.target as HTMLButtonElement) + step + items.length) % items.length;
-        items[next].focus({ preventScroll: true });
-        items[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
-      }}>
-        {images.map((image, i) => (
-          <button key={image.src} className={'hair-card relative overflow-hidden bg-brand-surface ' + (service ? '' : 'aspect-[4/5]')}
-            aria-label={`Ampliar foto ${i + 1} de ${images.length}, ${image.alt}`}
-            aria-haspopup="dialog"
-            onClick={(event) => {
-              event.currentTarget.focus({ preventScroll: true });
-              setActive(i);
-              modal.current?.showModal();
+      {service ? (
+        <Link ref={node => { rail.current = node; }} to={to} aria-label={'Ver serviços de ' + service.toLowerCase()}
+          className="photo-rail scrollbar-hide" onKeyDown={event => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+            event.preventDefault();
+            move(event.key === 'ArrowLeft' ? -1 : 1);
+          }}>
+          {images.map(image => (
+            <span key={image.src} className="hair-card relative overflow-hidden bg-brand-surface">
+              <img src={image.src} alt={image.alt} loading="lazy" draggable={false} className="size-full object-cover" />
+            </span>
+          ))}
+        </Link>
+      ) : (
+        <>
+          <div ref={node => { rail.current = node; }} className="photo-rail scrollbar-hide" onKeyDown={(event) => {
+            const step = event.key === 'ArrowLeft' ? -1
+              : event.key === 'ArrowRight' ? 1 : 0;
+            if (!step) return;
+            event.preventDefault();
+            const items = Array.from(event.currentTarget.querySelectorAll('button'));
+            const next = (items.indexOf(event.target as HTMLButtonElement) + step + items.length) % items.length;
+            items[next].focus({ preventScroll: true });
+            items[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+          }}>
+            {images.map((image, i) => (
+              <button key={image.src} className="hair-card relative overflow-hidden bg-brand-surface aspect-[4/5]"
+                aria-label={`Ampliar foto ${i + 1} de ${images.length}, ${image.alt}`}
+                aria-haspopup="dialog"
+                onClick={(event) => {
+                  event.currentTarget.focus({ preventScroll: true });
+                  setActive(i);
+                  modal.current?.showModal();
+                }}>
+                <img src={image.src} alt={image.alt} loading="lazy" className="size-full object-cover" />
+              </button>
+            ))}
+          </div>
+          <dialog ref={modal} className="photo-dialog" aria-label="Foto ampliada"
+            onClick={(event) => { if (event.target === event.currentTarget) modal.current?.close(); }}
+            onKeyDown={(event) => {
+              if (event.key === 'ArrowRight') advance(1);
+              if (event.key === 'ArrowLeft') advance(-1);
             }}>
-            <img src={image.src} alt={image.alt} loading="lazy" className="size-full object-cover" />
-          </button>
-        ))}
-      </div>
-      <dialog ref={modal} className="photo-dialog" aria-label="Foto ampliada"
-        onClick={(event) => { if (event.target === event.currentTarget) modal.current?.close(); }}
-        onKeyDown={(event) => {
-          if (event.key === 'ArrowRight') advance(1);
-          if (event.key === 'ArrowLeft') advance(-1);
-        }}>
-        <button className="absolute right-3 top-2 p-3" aria-label="Fechar" onClick={() => modal.current?.close()}>
-          <X aria-hidden />
-        </button>
-        <img src={images[active].src} alt={images[active].alt} draggable={false}
-          className="min-h-0 w-full flex-1 object-contain [touch-action:pan-y_pinch-zoom]"
-          onPointerDown={(event) => {
-            start.current = event.isPrimary ? { x: event.clientX, y: event.clientY } : null;
-            event.currentTarget.setPointerCapture(event.pointerId);
-          }}
-          onPointerCancel={() => { start.current = null; }}
-          onPointerUp={(event) => {
-            if (!start.current) return;
-            const dx = event.clientX - start.current.x;
-            const dy = event.clientY - start.current.y;
-            start.current = null;
-            if (Math.abs(dx) > Math.max(42, Math.abs(dy))) advance(dx < 0 ? 1 : -1);
-          }} />
-        <div className="flex shrink-0 items-center justify-center gap-6 pt-4">
-          <button className="gallery-arrow" aria-label="Imagem anterior" onClick={() => advance(-1)}>
-            <ChevronLeft aria-hidden />
-          </button>
-          <span className="text-sm tabular-nums" aria-live="polite" aria-atomic="true">
-            {active + 1} de {images.length}<span className="sr-only">, {images[active].alt}</span>
-          </span>
-          <button className="gallery-arrow" aria-label="Próxima imagem" onClick={() => advance(1)}>
-            <ChevronRight aria-hidden />
-          </button>
-        </div>
-      </dialog>
+            <button className="absolute right-3 top-2 p-3" aria-label="Fechar" onClick={() => modal.current?.close()}>
+              <X aria-hidden />
+            </button>
+            <img src={images[active].src} alt={images[active].alt} draggable={false}
+              className="min-h-0 w-full flex-1 object-contain [touch-action:pan-y_pinch-zoom]"
+              onPointerDown={(event) => {
+                start.current = event.isPrimary ? { x: event.clientX, y: event.clientY } : null;
+                event.currentTarget.setPointerCapture(event.pointerId);
+              }}
+              onPointerCancel={() => { start.current = null; }}
+              onPointerUp={(event) => {
+                if (!start.current) return;
+                const dx = event.clientX - start.current.x;
+                const dy = event.clientY - start.current.y;
+                start.current = null;
+                if (Math.abs(dx) > Math.max(42, Math.abs(dy))) advance(dx < 0 ? 1 : -1);
+              }} />
+            <div className="flex shrink-0 items-center justify-center gap-6 pt-4">
+              <button className="gallery-arrow" aria-label="Imagem anterior" onClick={() => advance(-1)}>
+                <ChevronLeft aria-hidden />
+              </button>
+              <span className="text-sm tabular-nums" aria-live="polite" aria-atomic="true">
+                {active + 1} de {images.length}<span className="sr-only">, {images[active].alt}</span>
+              </span>
+              <button className="gallery-arrow" aria-label="Próxima imagem" onClick={() => advance(1)}>
+                <ChevronRight aria-hidden />
+              </button>
+            </div>
+          </dialog>
+        </>
+      )}
     </section>
   );
 }

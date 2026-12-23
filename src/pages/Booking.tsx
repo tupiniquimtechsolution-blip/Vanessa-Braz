@@ -1,21 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Check, Clock, Copy, Instagram, Scissors, Hand } from 'lucide-react';
 import { businessInfo, isPublicHandleConfigured, isWhatsAppConfigured } from '../lib/data';
 import type { CatalogService } from '../lib/catalog';
 import { loadPublicCatalog } from '../lib/public-catalog';
 import { buildBookingRequestMessage, buildWhatsAppBookingUrl, isValidBookingRequest } from '../lib/booking-request';
 
+import { menu, readChoices, selectionQuery, serviceSummary } from '../lib/service-menu';
 import BookingCalendar from '../components/BookingCalendar';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import { dateLabel, salonClock } from '../lib/calendar';
 
 export default function Booking() {
   const [searchParams] = useSearchParams();
+  const choices = readChoices(searchParams);
+  const firstGroup = menu.find(group => group.items.some(item => item.id === choices[0]?.id));
   const [services, setServices] = useState<CatalogService[]>([]);
   const [name, setName] = useState('');
   const [serviceId, setServiceId] = useState('');
   const [manualService, setManualService] = useState(() => {
+    if (choices.length) return serviceSummary(choices);
     const area = searchParams.get('area');
     return area === 'cabelos' ? 'Cabelos' : area === 'unhas' ? 'Unhas' : '';
   });
@@ -28,7 +32,7 @@ export default function Booking() {
     void loadPublicCatalog().then((catalog) => {
       setServices(catalog.services);
       const requested = searchParams.get('service');
-      if (!requested) return;
+      if (!requested || searchParams.has('servico')) return;
       const match = catalog.services.find((item) => item.id === requested || item.slug === requested);
       if (match) setServiceId(match.id);
     });
@@ -103,7 +107,15 @@ export default function Booking() {
             <span>Horário <small>Hora de São Paulo</small></span>
             <input type="time" value={time} onChange={e => setTime(e.target.value)} aria-invalid={pastTime} />
           </label>
-          {services.length ? (
+          {choices.length ? (
+            <div className="chosen-booking">
+              <label className="booking-field">Serviços escolhidos
+                <textarea rows={Math.max(2, Math.ceil(manualService.length / 28))} maxLength={160} value={manualService}
+                  onChange={e => setManualService(e.target.value.replace(/[\r\n]+/g, ' '))} />
+              </label>
+              <Link to={'/servicos/' + firstGroup?.slug + '?' + selectionQuery(choices)}>Rever seleção</Link>
+            </div>
+          ) : services.length ? (
             <label className="booking-field">Serviço
               <select value={serviceId} onChange={e => setServiceId(e.target.value)}>
                 <option value="">Escolha um serviço</option>
@@ -161,6 +173,7 @@ export default function Booking() {
               <Instagram size={19} />Copiar mensagem e abrir Instagram
             </button>
           )}
+          <p className="mt-4 text-sm text-[#514449]">Os valores serão informados pelo WhatsApp após o agendamento.</p>
         </section>
       </div>
     </div>

@@ -45,7 +45,7 @@ export default function Terms() {
           <section>
             <h2 className="font-display text-xl font-semibold text-brand-primary">4. Pagamentos</h2>
             <p>
-              O site não realiza pagamentos online nesta etapa. Valores, formas de pagamento e eventuais condições são tratados pelos canais oficiais antes da contratação.
+              O site não realiza pagamentos online nesta etapa. A Vanessa informa os valores pelo WhatsApp após o agendamento. Combine a forma de pagamento diretamente com o salão.
             </p>
           </section>
 

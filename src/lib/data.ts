@@ -104,6 +104,6 @@ export const faqItems = [
   },
   {
     question: 'Como confirmo valores e disponibilidade?',
-    answer: 'Consulte diretamente pelo WhatsApp ou Instagram. Serviços, valores e horários são confirmados antes do atendimento para evitar informações desatualizadas.',
+    answer: 'A Vanessa confirma a disponibilidade pelo WhatsApp ou Instagram e informa os valores pelo WhatsApp após o agendamento.',
   },
 ];

@@ -370,3 +370,68 @@ html:has(.photo-dialog[open]) { overflow: hidden; }
   .booking-spread { margin-top: 1.4rem; }
   .booking-page > p:not(.salon-kicker) { font-size: .93rem; }
 }
+
+/* Uma única camada por seção. O conteúdo e as fotos mantêm a opacidade original. */
+.site-content:not(:has(> .salon-sections)),
+.salon-sections > section {
+  isolation: isolate;
+  position: relative;
+}
+.site-content:not(:has(> .salon-sections))::before,
+.salon-sections > section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--salon-photo) center center / cover no-repeat;
+  opacity: .15;
+}
+.site-content .contact-page { background: transparent; }
+.site-content .text-brand-muted { color: #59494e; }
+.site-content .contact-link { background-color: #f8f8f9; }
+.site-content .booking-field input::placeholder { color: #614f56; }
+.site-content .time-line input { background: #faf7f3; }
+.service-album .hair-card { scroll-snap-align: start; }
+.service-album a.photo-rail { cursor: pointer; user-select: none; -webkit-user-drag: none; }
+.service-album a.photo-rail:focus-visible { outline-color: var(--color-brand-wine); }
+.service-line {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: .5rem; min-height: 62px; color: var(--color-brand-wine);
+  border-bottom: 1px solid #aa8188; font-weight: 500;
+}
+.service-line:hover { border-color: currentColor; }
+.service-detail { padding-block: 1.5rem 5rem; }
+.service-spread { display: grid; align-items: start; gap: 2rem; margin-top: 1.25rem; }
+.service-list { min-width: 0; margin-top: 1.4rem; border-top: 1px solid #baaaac; }
+.service-list label {
+  position: relative; display: flex; align-items: center; gap: 1rem;
+  min-height: 58px; border-bottom: 1px solid #baaaac; cursor: pointer;
+  padding: .7rem .75rem; font-size: 1.06rem; transition: background-color .2s;
+}
+.service-list label:hover { background: #fff9f7a8; }
+.service-list label:has(:checked) { background: #f2e1e2; color: #49202b; font-weight: 600; }
+.service-list input { position: absolute; opacity: 0; width: 22px; height: 22px; cursor: pointer; }
+.service-list label:has(:focus-visible) { outline: 2px solid var(--color-brand-wine); outline-offset: -2px; }
+.check-mark {
+  display: grid; place-items: center; flex-shrink: 0; width: 22px; height: 22px;
+  border-radius: 5px; border: 1px solid #775c62; color: transparent; background: #fffaf8;
+}
+.service-list input:checked + .check-mark { background: var(--color-brand-wine); color: white; }
+.selection-summary { min-width: 0; background: #fcf7f3; box-shadow: 0 12px 36px #39212b14; }
+.selection-photos { display: grid; grid-template-columns: 1.45fr 1fr; gap: 4px; }
+.selection-photos img { width: 100%; height: clamp(130px,16vw,215px); object-fit: cover; }
+.selection-copy { padding: clamp(1rem,3vw,2rem); }
+.selection-names { margin-top: .5rem; font: 400 1.35rem/1.4 var(--font-display); }
+.selection-copy .booking-send { margin-top: .8rem; }
+.chosen-booking textarea { padding: .6rem; background: #fff9f7d9; font-weight: 400; margin-block: .4rem; font-size: 1rem; resize: vertical; }
+.chosen-booking a { color: var(--color-brand-wine); font-size: .9rem; text-decoration: underline; text-underline-offset: 4px; }
+@media (min-width: 48rem) {
+  .service-spread { grid-template-columns: 1.18fr 1fr; gap: 7%; }
+  .service-detail { padding-top: 2rem; }
+}
+@media (max-width: 47.99rem) {
+  .selection-photos { display: none; }
+  .service-spread { gap: 1.4rem; margin-top: .7rem; }
+  .service-list label { min-height: 50px; }
+}

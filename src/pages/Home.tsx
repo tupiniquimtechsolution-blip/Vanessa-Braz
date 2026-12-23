@@ -18,7 +18,6 @@ import { portfolio } from '../lib/media';
 import Gallery from '../components/Gallery';
 import type { CatalogService } from '../lib/catalog';
 import { loadPublicCatalog } from '../lib/public-catalog';
-import { formatCurrency } from '../lib/store';
 
 const { hero, mosaic, pair, strip } = portfolio;
 
@@ -35,7 +34,7 @@ export default function Home() {
     : null;
 
   return (
-    <div className="overflow-hidden bg-brand-background">
+    <div className="salon-sections overflow-hidden bg-brand-background">
       <section className="salon-grid relative bg-brand-ink text-white">
         <div className="salon-glow mx-auto grid min-h-[calc(100vh-76px)] max-w-7xl items-center gap-10 px-4 py-14 sm:px-6 md:min-h-[calc(100vh-88px)] md:py-20 lg:grid-cols-12 lg:px-8">
           <div className="relative z-10 lg:col-span-6 xl:col-span-5">
@@ -129,7 +128,7 @@ export default function Home() {
               <p className="text-[10px] uppercase tracking-[0.26em] text-brand-secondary">Serviços</p>
               <h2 className="mt-4 font-display text-4xl font-light md:text-5xl">O que você quer fazer hoje?</h2>
               <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/70">
-                Conte à Vanessa o que você deseja e consulte valores, duração e horários disponíveis.
+                Escolha os serviços e sugira um horário. A Vanessa informa os valores pelo WhatsApp após o agendamento.
               </p>
             </div>
 
@@ -175,7 +174,6 @@ export default function Home() {
                         <p className="mt-2 max-w-2xl text-sm text-white/40">{service.description}</p>
                       </div>
                       <div className="flex items-center gap-5 text-sm text-white/75 md:text-right">
-                        <span>{formatCurrency(service.price)}</span>
                         <span className="text-white/25">{service.duration} min</span>
                         <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
                       </div>
@@ -318,7 +316,7 @@ export default function Home() {
           <p className="text-[10px] uppercase tracking-[0.26em] text-brand-secondary">Próximo passo</p>
           <h2 className="mx-auto mt-4 max-w-3xl font-display text-4xl font-light md:text-5xl">Conheça o portfólio e escolha o canal mais confortável para falar com a Vanessa.</h2>
           <p className="mx-auto mt-5 max-w-2xl text-sm leading-relaxed text-white/60">
-            Consulte serviços, disponibilidade e valores diretamente pelos canais oficiais antes da confirmação do atendimento.
+            Escolha os serviços que deseja e combine um horário com a Vanessa.
           </p>
           <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link to="/agendar" className="inline-flex items-center gap-2 bg-white px-7 py-4 text-sm font-semibold text-brand-wine transition hover:bg-brand-cream">

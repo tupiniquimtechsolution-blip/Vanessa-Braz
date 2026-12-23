@@ -23,7 +23,7 @@ export default function Contact() {
           <div>
             <p className="salon-kicker">Contato</p>
             <h1 className="salon-title">Fale com a <em>Vanessa</em></h1>
-            <p className="mt-4 max-w-sm text-[#665b60]">Quer saber o valor de um serviço ou combinar um horário? Escolha como prefere conversar.</p>
+            <p className="mt-4 max-w-sm text-[#665b60]">Quer tirar uma dúvida ou combinar um horário? Escolha como prefere conversar.</p>
           </div>
           <nav aria-label="Canais de contato" className="grid gap-3">
             {links.map(({ title, detail, icon, href }) => href && (

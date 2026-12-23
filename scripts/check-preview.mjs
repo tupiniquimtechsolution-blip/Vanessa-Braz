@@ -34,7 +34,7 @@ const revision = JSON.parse((await get('/revision.json', 'application/json')).to
 if (revision.project !== 'vanessa-braz' || revision.commit !== commit || revision.files !== assets.length) {
   throw new Error('A hospedagem não corresponde ao commit solicitado.');
 }
-const routes = ['/', '/agendar', '/servicos', '/galeria', '/contato', '/termos', '/politica-de-privacidade'];
+const routes = ['/', '/agendar', '/servicos', '/servicos/cabelos', '/servicos/unhas', '/galeria', '/contato', '/termos', '/politica-de-privacidade'];
 const bundles = await Promise.all(routes.map(async path => {
   const html = (await get(path, 'text/html')).toString();
   const script = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
