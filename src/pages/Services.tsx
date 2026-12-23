@@ -1,9 +1,10 @@
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, Check, Instagram } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Instagram, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import Gallery from '../components/Gallery';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import { serviceGalleries } from '../lib/service-photos';
+import { serviceCard } from '../lib/service-cards';
 import { loadPublicCatalog } from '../lib/public-catalog';
 import { businessInfo, isPublicHandleConfigured, isWhatsAppConfigured } from '../lib/data';
 import { readChoices, selectionState, selectionQuery, serviceSummary, toggleChoice, type ServiceGroup } from '../lib/service-menu';
@@ -28,11 +29,9 @@ export default function Services() {
   if (!groups.length) return <div role="status" className="p-8">Carregando serviços…</div>;
   if (slug && !group) return <Navigate state={state} to={'/servicos' + suffix} replace />;
   if (group) {
-    const album = serviceGalleries.find(album => album.category === group.title);
-    const photos = album?.photos;
     const others = groups.filter(item => item.slug !== group.slug);
     return (
-      <div className="service-detail mx-auto max-w-6xl px-4 sm:px-8">
+      <div className="service-detail mx-auto max-w-[1392px] px-4 sm:px-8">
         <Link state={state} to={'/servicos' + suffix} className="inline-flex min-h-11 items-center gap-2 text-sm text-brand-wine hover:underline">
           <ArrowLeft size={17} /> Todos os serviços
         </Link>
@@ -50,36 +49,46 @@ export default function Services() {
                 ))}
               </nav>
             )}
-            {album?.illustrative && <p className="illustration-note mt-3">Imagens ilustrativas</p>}
             {group.sections.map((section, i) => (
               <fieldset key={section.title} className="service-list">
                 <legend className={group.sections.length > 1 ? 'service-heading' : 'sr-only'}
                   id={'section-' + i} tabIndex={-1}>
-                  <span>
-                    {section.title}
-                    {group.sections.length > 1 && photos?.[i] && (
-                      <img src={photos[i].src} alt="" width="56" height="56" loading="lazy" />
-                    )}
-                  </span>
+                  {section.title}
                 </legend>
-                {section.items.map(item => (
-                  <label key={item.id}>
-                    <input type="checkbox" checked={selected.includes(item)}
-                      onChange={() => {
-                        const next = toggleChoice(selected, item);
-                        setParams(selectionQuery(next), { replace: true, state: selectionState(next) });
-                      }} />
-                    <span className="check-mark" aria-hidden><Check size={16} /></span>
-                    {item.name}
-                  </label>
-                ))}
+                <div className="service-cards">
+                  {section.items.map(item => {
+                    const card = serviceCard(item.id);
+                    const checked = selected.includes(item);
+                    return (
+                      <article className="service-card" key={item.id}>
+                        <label>
+                          <input type="checkbox" checked={checked} aria-label={item.name}
+                            aria-describedby={'description-' + item.id}
+                            onChange={() => {
+                              const next = toggleChoice(selected, item);
+                              setParams(selectionQuery(next), { replace: true, state: selectionState(next) });
+                            }} />
+                          <span className="card-photo">
+                            <img src={card.src} alt="" loading="lazy" />
+                            <small>{card.illustrative ? 'Imagem ilustrativa' : 'Acervo do salão'}</small>
+                          </span>
+                          <span className="card-copy">
+                            <span className="card-name">{item.name}</span>
+                            <span id={'description-' + item.id} className="card-description">{card.description}</span>
+                            <span className="card-action" aria-hidden="true">
+                              {checked ? <Check size={17} /> : <Plus size={17} />}
+                              {checked ? 'Selecionado' : 'Selecionar'}
+                            </span>
+                          </span>
+                        </label>
+                      </article>
+                    );
+                  })}
+                </div>
               </fieldset>
             ))}
           </div>
           <aside id="resumo" className="selection-summary" tabIndex={-1} aria-label="Seu agendamento">
-            {photos?.length && photos.length >= group.sections.length + 2 ? <div className="selection-photos" aria-hidden>
-              {photos.slice(-2).map(photo => <img src={photo.src} key={photo.src} alt="" />)}
-            </div> : null}
             <div className="selection-copy">
               <p className="salon-kicker">Sua seleção</p>
               <p className="selection-names" aria-live="polite">{serviceSummary(selected) || 'Selecione um serviço para começar.'}</p>
@@ -97,7 +106,7 @@ export default function Services() {
             </div>
           </aside>
         </div>
-        {selected.length > 0 && group.sections.length > 1 && (
+        {selected.length > 0 && (
           <button className="jump-summary" onClick={() => document.getElementById('resumo')?.focus()}>
             Ver seleção ({selected.length}) <ArrowRight size={16} />
           </button>

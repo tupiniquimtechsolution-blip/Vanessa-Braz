@@ -66,21 +66,6 @@ export default function Home() {
                 Ver trabalhos
               </Link>
             </div>
-
-            <div className="mt-10 hidden max-w-xl grid-cols-3 gap-px border border-white/10 bg-white/10 lg:grid">
-              <div className="bg-brand-ink px-4 py-4">
-                <span className="block text-[10px] uppercase tracking-[0.18em] text-white/65">Acervo</span>
-                <span className="mt-1 block text-sm text-white/75">Fotografia real</span>
-              </div>
-              <div className="bg-brand-ink px-4 py-4">
-                <span className="block text-[10px] uppercase tracking-[0.18em] text-white/65">Serviços</span>
-                <span className="mt-1 block text-sm text-white/75">Cabelos, unhas e depilação</span>
-              </div>
-              <div className="bg-brand-ink px-4 py-4">
-                <span className="block text-[10px] uppercase tracking-[0.18em] text-white/65">Atendimento</span>
-                <span className="mt-1 block text-sm text-white/75">Canais oficiais</span>
-              </div>
-            </div>
           </div>
 
           <div className="relative lg:col-span-6 lg:col-start-7 xl:col-span-7">
@@ -141,9 +126,9 @@ export default function Home() {
                     Você pode incluir mais de um serviço no mesmo pedido.
                   </p>
                   <nav className="home-menu" aria-label="Categorias de serviços">
-                    <Link to="/servicos/cabelos">Cabelos <ArrowRight size={16} /></Link>
-                    <Link to="/servicos/unhas">Unhas <ArrowRight size={16} /></Link>
-                    <Link to="/servicos/depilacao">Depilação <ArrowRight size={16} /></Link>
+                    <Link to="/servicos/cabelos"><span>Cabelos <ArrowRight size={16} aria-hidden /></span></Link>
+                    <Link to="/servicos/unhas"><span>Unhas <ArrowRight size={16} aria-hidden /></span></Link>
+                    <Link to="/servicos/depilacao"><span>Depilação <ArrowRight size={16} aria-hidden /></span></Link>
                   </nav>
                   <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                     {whatsappUrl && (
@@ -271,7 +256,7 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-brand-cream">
+      <section className="faq-section bg-brand-cream">
         <div className="mx-auto grid max-w-7xl gap-10 px-4 py-20 sm:px-6 md:py-28 lg:grid-cols-12 lg:px-8">
           <div className="lg:col-span-4">
             <p className="text-[10px] uppercase tracking-[0.26em] text-brand-wine">Dúvidas</p>

@@ -57,7 +57,10 @@ export function collectServiceAssets(collections) {
 
 export const serviceAssets = collectServiceAssets(albums);
 const illustrations = JSON.parse(readFileSync(new URL('../src/lib/wax-illustrations.json', import.meta.url), 'utf8'));
-export const assets = [...portfolioAssets, ...serviceAssets, ...(albums['Depilação'].items.length ? [] : illustrations)];
+const cards = JSON.parse(readFileSync(new URL('../src/lib/service-cards.json', import.meta.url), 'utf8'));
+const menuAssets = Object.values(cards).filter(card => card.path);
+// As ilustrações compartilhadas pelos cartões continuam disponíveis mesmo com álbuns próprios.
+export const assets = [...portfolioAssets, ...serviceAssets, ...illustrations, ...menuAssets];
 
 export function verifyBytes(bytes, sha256, name) {
   if (assertPublishable(bytes) !== sha256) {
@@ -90,7 +93,7 @@ export function publicAssets() {
     apply: 'build',
     generateBundle() {
       for (const { path, sha256 } of assets) {
-        if (!/^(brand|media\/(source\/images|optimized\/web|services\/(?:cabelos|unhas|depilacao)))\/[\w .()-]+\.(jpe?g|webp|png)$/.test(path)) {
+        if (!/^(brand|media\/(menu|source\/images|optimized\/web|services\/(?:cabelos|unhas|depilacao)))\/[\w .()-]+\.(jpe?g|webp|png)$/.test(path)) {
           throw new Error('Caminho de publicação inválido: ' + path);
         }
         const source = readFileSync(join('apps/web/public', path));
