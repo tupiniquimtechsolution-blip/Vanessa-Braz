@@ -16,3 +16,9 @@ Decisões explícitas do proprietário nesta conversa. Aplicar à versão escolh
 - Fase 3: catálogo estruturado, profissionais, horários e disponibilidade, reserva com confirmação transacional server-side em backend próprio (Supabase, se viável), RLS e mitigação de double booking.
 - Fase 4: contratação/checkout com Stripe somente se necessário e aprovado; valor definido pelo servidor, webhook assinado, idempotência, reserva expira/cancelamento, conciliação e regras comerciais, sem dados de cartão no site.
 - Fase 5: área do cliente/admin autenticada apenas por necessidade, histórico e gestão. Sem depender do Sistema-SaaS-Geral; Cloudflare preferencial; Vercel opcional. Zero custo adicional fixo, tarifas reais de pagamento sujeitas a autorização.
+
+## Retomada de 23/12/2026
+
+O proprietário escolheu a versão B (PR #8, `6bf8a70`). Essa escolha aprova a base visual. A revisão seguinte requer homologação própria. A marca foi localizada como `logo.jpg` na pasta original documentada em MEDIA_USAGE. O arquivo foi incluído no Drive depois do lote de 185 mídias. Os derivados para o menu e a aba mantêm a composição original.
+
+A revisão no PR #9 mantém o fluxo manual. Cabelos e unhas são temas do portfólio, com campo editável na solicitação. Nomes de procedimentos, valores, duração e disponibilidade precisam de confirmação comercial. Ver [handoff da versão B](handoffs/VANESSA-B-20261223.md).

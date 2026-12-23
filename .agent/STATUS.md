@@ -18,3 +18,6 @@ Atualizado: 2026-12-23. Candidata standalone (manual); base `6bf8a704c4dc95feff3
 
 Ver `docs/adr/0004-standalone-manual-booking.md` e `docs/handoffs/VANESSA-STANDALONE-20261223.md`. Status anterior preservado na revisão base:
 https://github.com/tupiniquimtechsolution-blip/Vanessa-Braz/blob/6bf8a704c4dc95feff3667d3b0bbfeb3aee1fec3/.agent/STATUS.md
+
+## Continuação da versão B
+Base B escolhida pelo proprietário. Marca localizada no acervo original. Ajustes visuais, seleção de imagens, galeria horizontal e solicitação por tema na branch do PR #9. Consulte [handoff da revisão](../docs/handoffs/VANESSA-B-20261223.md) e os checks do HEAD. Produção e homologação continuam pendentes.

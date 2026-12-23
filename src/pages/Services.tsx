@@ -1,8 +1,8 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, Clock, Instagram, MessageCircle, Sparkles } from 'lucide-react';
+import { ArrowRight, Clock, Instagram, MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatCurrency } from '../lib/store';
-import { detailImages } from '../lib/media';
+import { portfolio } from '../lib/media';
 import type { CatalogService } from '../lib/catalog';
 import { loadPublicCatalog } from '../lib/public-catalog';
 import { businessInfo, isPublicHandleConfigured, isWhatsAppConfigured } from '../lib/data';
@@ -26,22 +26,22 @@ export default function Services() {
 
   return (
     <div>
-      <section className="bg-brand-background pb-12 pt-20 md:pb-16 md:pt-32">
+      <section className="bg-brand-background py-12 md:py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="mb-4 text-sm uppercase tracking-[0.2em] text-brand-accent">Serviços</p>
+            <p className="mb-4 text-sm uppercase tracking-[0.2em] text-brand-wine">Serviços</p>
             <h1 className="mb-6 font-display text-4xl font-light leading-tight text-brand-text md:text-5xl lg:text-6xl">
               Catálogo de serviços
             </h1>
             <p className="max-w-2xl text-lg leading-relaxed text-brand-muted">
-              Serviços, preços e duração são publicados somente quando confirmados. Para receber a disponibilidade atual, fale pelos canais oficiais.
+              Escolha uma referência e consulte o salão para saber o valor, a duração e os horários disponíveis.
             </p>
           </div>
         </div>
       </section>
 
       {services.length > 0 && (
-        <section className="sticky top-16 z-40 border-b border-brand-surface bg-white/95 backdrop-blur-sm md:top-20">
+        <section className="sticky top-[var(--nav-space)] z-40 border-b border-brand-surface bg-white/95 backdrop-blur-sm">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="scrollbar-hide flex items-center gap-1 overflow-x-auto py-4">
               <button
@@ -75,15 +75,19 @@ export default function Services() {
       <section className="bg-white py-12 md:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {filteredServices.length === 0 ? (
-            <div className="mx-auto max-w-4xl border border-brand-surface bg-brand-cream/60 p-8 md:p-12">
-              <div className="flex h-12 w-12 items-center justify-center border border-brand-wine/20 bg-white text-brand-wine">
-                <Sparkles size={21} />
+            <div>
+              <div className="grid gap-10 md:grid-cols-2 md:gap-6">
+                {[portfolio.covers[0], portfolio.hands[0]].map((photo) => (
+                  <article key={photo.category}>
+                    <img src={photo.src} alt={photo.alt} className="aspect-[5/4] w-full object-cover" />
+                    <h2 className="mt-5 font-display text-3xl">{photo.category}</h2>
+                    <Link to={photo.category === 'Cabelos' ? '/agendar?area=cabelos' : '/agendar?area=unhas'}
+                      className="inline-flex items-center gap-2 py-3 text-sm text-brand-wine hover:underline">
+                      Consultar horário para {photo.category.toLowerCase()} <ArrowRight size={16} />
+                    </Link>
+                  </article>
+                ))}
               </div>
-              <p className="mt-6 text-[10px] uppercase tracking-[0.24em] text-brand-wine">Atendimento personalizado</p>
-              <h2 className="mt-3 font-display text-3xl font-light text-brand-text md:text-4xl">Catálogo em atualização</h2>
-              <p className="mt-4 max-w-2xl text-sm leading-relaxed text-brand-muted md:text-base">
-                Consulte diretamente os serviços disponíveis, valores, duração e horários. Assim você recebe a informação atual e confirma o atendimento pelo canal oficial.
-              </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 {whatsappUrl && (
                   <a
@@ -112,22 +116,22 @@ export default function Services() {
             </div>
           ) : (
             <div className="divide-y divide-brand-surface">
-              {filteredServices.map((service, idx) => (
+              {filteredServices.map((service) => (
                 <div
                   key={service.id}
                   className="group grid items-center gap-6 py-10 md:grid-cols-12 md:gap-12 md:py-14"
                 >
-                  <div className="order-2 md:order-1 md:col-span-4">
+                  {service.image && <div className="order-2 md:order-1 md:col-span-4">
                     <div className="aspect-[4/3] overflow-hidden">
                       <img
-                        src={detailImages[idx % detailImages.length]}
+                        src={service.image}
                         alt={service.name}
                         className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]"
                         loading="lazy"
                       />
                     </div>
-                  </div>
-                  <div className="order-1 md:order-2 md:col-span-7 md:col-start-6">
+                  </div>}
+                  <div className="order-1 md:order-2 md:col-span-7">
                     <span className="mb-3 block text-xs uppercase tracking-wider text-brand-accent">{service.category}</span>
                     <h2 className="mb-4 font-display text-2xl font-light text-brand-text md:text-3xl lg:text-4xl">{service.name}</h2>
                     <p className="mb-6 max-w-lg leading-relaxed text-brand-muted">{service.description}</p>

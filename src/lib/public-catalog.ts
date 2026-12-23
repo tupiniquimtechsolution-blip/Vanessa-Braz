@@ -6,6 +6,7 @@ export async function loadPublicCatalog(): Promise<{ services: CatalogService[] 
   return {
     services: services.map((service) => ({
       id: service.id,
+      image: service.image,
       name: service.name,
       slug: service.slug,
       description: service.description,

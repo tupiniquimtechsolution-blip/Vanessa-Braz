@@ -18,7 +18,10 @@ export default function Booking() {
   const [services, setServices] = useState<CatalogService[]>([]);
   const [name, setName] = useState('');
   const [serviceId, setServiceId] = useState('');
-  const [manualService, setManualService] = useState('');
+  const [manualService, setManualService] = useState(() => {
+    const area = searchParams.get('area');
+    return area === 'cabelos' ? 'Cabelos' : area === 'unhas' ? 'Unhas' : '';
+  });
   const [date, setDate] = useState('');
   const [time, setTime] = useState('');
   const [copied, setCopied] = useState(false);

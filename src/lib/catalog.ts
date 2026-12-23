@@ -10,6 +10,7 @@ export interface CatalogService {
   priceCents: number;
   category: string;
   categoryId?: string;
+  image?: string;
 }
 
 export interface CatalogProfessional {

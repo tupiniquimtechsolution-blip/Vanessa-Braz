@@ -13,9 +13,9 @@ export default function GalleryPage() {
               <Camera size={19} />
               <p className="text-[10px] uppercase tracking-[0.24em]">Portfólio</p>
             </div>
-            <h1 className="font-display text-5xl font-light leading-[1.02] md:text-6xl">Acervo visual curado</h1>
-            <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/50 md:text-lg">
-              Seleção pública com prioridade para cabelos já finalizados e outros registros de beleza adequados à vitrine. Fotos de processo com cabelo desalinhado permanecem no acervo, mas não entram nesta galeria padrão.
+            <h1 className="font-display text-5xl font-light leading-[1.02] md:text-6xl">Cabelos e unhas</h1>
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
+              Escolha uma foto para ver os detalhes. Use as setas ou deslize para conhecer outros trabalhos do salão.
             </p>
           </div>
         </div>
@@ -23,11 +23,11 @@ export default function GalleryPage() {
 
       <section className="bg-white py-16 md:py-24">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Gallery images={galleryImages} columns={3} />
+          <Gallery images={galleryImages} />
 
           <div className="mx-auto mt-20 max-w-2xl border-t border-brand-text/10 pt-10 text-center">
             <p className="text-sm leading-relaxed text-brand-muted">
-              Esta seleção reúne {galleryImages.length} imagens do acervo público curado. Procedimentos, resultados, preços e demais afirmações comerciais só são associados às imagens quando houver confirmação documental e autorização de publicação aplicável.
+              Gostou de um resultado? Leve a foto como referência e converse com a Vanessa sobre o que você tem em mente.
             </p>
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
               <Link

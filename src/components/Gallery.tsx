@@ -1,103 +1,124 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import type { PortfolioImage } from '../lib/media';
 
-interface GalleryImage {
-  src: string;
-  alt: string;
-  category?: string;
-}
+export default function Gallery({ images }: { images: PortfolioImage[] }) {
+  const rail = useRef<HTMLDivElement>(null);
+  const modal = useRef<HTMLDialogElement>(null);
+  const start = useRef<{ x: number; y: number } | null>(null);
+  const [active, setActive] = useState(0);
+  const [range, setRange] = useState({ first: 0, last: 0 });
 
-interface GalleryProps {
-  images: GalleryImage[];
-  columns?: 2 | 3 | 4;
-}
+  useEffect(() => {
+    const track = rail.current;
+    if (!track) return;
+    const measure = () => {
+      const frame = track.getBoundingClientRect();
+      const visible = Array.from(track.children).flatMap((child, i) => {
+        const rect = child.getBoundingClientRect();
+        return rect.left >= frame.left - 1 && rect.right <= frame.right + 1 ? [i] : [];
+      });
+      if (visible.length) {
+        const first = visible[0];
+        const last = visible[visible.length - 1];
+        setRange((old) => old.first === first && old.last === last ? old : { first, last });
+      }
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(track);
+    track.addEventListener('scroll', measure, { passive: true });
+    measure();
+    return () => {
+      track.removeEventListener('scroll', measure);
+      observer.disconnect();
+    };
+  }, [images]);
 
-export default function Gallery({ images, columns = 3 }: GalleryProps) {
-  const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  function move(step: number) {
+    const track = rail.current;
+    if (!track) return;
+    const target = step > 0 && range.last === images.length - 1 ? 0
+      : step < 0 && range.first === 0 ? images.length - 1
+      : range.first + step;
+    const item = track.children[target] as HTMLElement;
+    track.scrollTo({ left: item.offsetLeft });
+  }
 
-  const colClass = {
-    2: 'grid-cols-2',
-    3: 'grid-cols-2 md:grid-cols-3',
-    4: 'grid-cols-2 md:grid-cols-3 lg:grid-cols-4',
-  }[columns];
+  function advance(step: number) {
+    setActive((index) => (index + step + images.length) % images.length);
+  }
 
-  const openLightbox = (index: number) => setLightboxIndex(index);
-  const closeLightbox = () => setLightboxIndex(null);
-
-  const goNext = () => {
-    if (lightboxIndex !== null) setLightboxIndex((lightboxIndex + 1) % images.length);
-  };
-
-  const goPrev = () => {
-    if (lightboxIndex !== null) setLightboxIndex((lightboxIndex - 1 + images.length) % images.length);
-  };
-
+  if (!images.length) return null;
   return (
-    <>
-      <div className={`grid ${colClass} gap-2 md:gap-3`}>
-        {images.map((image, index) => (
-          <button
-            key={image.src}
-            onClick={() => openLightbox(index)}
-            className="hair-card group relative aspect-square cursor-pointer overflow-hidden border border-brand-text/5 bg-brand-surface text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-accent"
-            aria-label={`Ver imagem: ${image.alt}`}
-          >
-            <img
-              src={image.src}
-              alt={image.alt}
-              className="h-full w-full object-cover"
-              loading="lazy"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent opacity-35 transition-opacity duration-300 group-hover:opacity-80" />
-            {image.category && (
-              <span className="absolute bottom-3 left-3 text-[9px] uppercase tracking-[0.18em] text-white/70 opacity-0 transition-opacity group-hover:opacity-100">
-                {image.category}
-              </span>
-            )}
+    <section aria-label="Galeria de trabalhos" aria-roledescription="carrossel">
+      <div className="mb-4 flex items-center gap-2 text-brand-wine">
+        <span className="mr-auto text-sm tabular-nums" aria-live="polite" aria-atomic="true">
+          {range.first + 1}{range.last !== range.first && `–${range.last + 1}`} de {images.length}
+        </span>
+        <button className="gallery-arrow" onClick={() => move(-1)} aria-label="Foto anterior">
+          <ChevronLeft aria-hidden />
+        </button>
+        <button className="gallery-arrow" onClick={() => move(1)} aria-label="Próxima foto">
+          <ChevronRight aria-hidden />
+        </button>
+      </div>
+      <div ref={rail} className="photo-rail scrollbar-hide" onKeyDown={(event) => {
+        const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+        if (!step) return;
+        event.preventDefault();
+        const items = Array.from(event.currentTarget.querySelectorAll('button'));
+        const next = (items.indexOf(event.target as HTMLButtonElement) + step + items.length) % items.length;
+        items[next].focus({ preventScroll: true });
+        items[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      }}>
+        {images.map((image, i) => (
+          <button key={image.src} className="hair-card relative aspect-[4/5] overflow-hidden bg-brand-surface"
+            aria-label={`Ampliar foto ${i + 1} de ${images.length}, ${image.alt}`}
+            aria-haspopup="dialog"
+            onClick={(event) => {
+              event.currentTarget.focus({ preventScroll: true });
+              setActive(i);
+              modal.current?.showModal();
+            }}>
+            <img src={image.src} alt={image.alt} loading="lazy" className="size-full object-cover" />
           </button>
         ))}
       </div>
-
-      {lightboxIndex !== null && (
-        <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-brand-ink/95 p-4 animate-fade-in"
-          onClick={closeLightbox}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Visualização de imagem"
-        >
-          <button onClick={closeLightbox} className="absolute right-4 top-4 z-10 p-3 text-white/70 transition hover:text-white" aria-label="Fechar">
-            <X size={28} />
+      <dialog ref={modal} className="photo-dialog" aria-label="Foto ampliada"
+        onClick={(event) => { if (event.target === event.currentTarget) modal.current?.close(); }}
+        onKeyDown={(event) => {
+          if (event.key === 'ArrowRight') advance(1);
+          if (event.key === 'ArrowLeft') advance(-1);
+        }}>
+        <button className="absolute right-3 top-2 p-3" aria-label="Fechar" onClick={() => modal.current?.close()}>
+          <X aria-hidden />
+        </button>
+        <img src={images[active].src} alt={images[active].alt} draggable={false}
+          className="min-h-0 w-full flex-1 object-contain [touch-action:pan-y_pinch-zoom]"
+          onPointerDown={(event) => {
+            start.current = event.isPrimary ? { x: event.clientX, y: event.clientY } : null;
+            event.currentTarget.setPointerCapture(event.pointerId);
+          }}
+          onPointerCancel={() => { start.current = null; }}
+          onPointerUp={(event) => {
+            if (!start.current) return;
+            const dx = event.clientX - start.current.x;
+            const dy = event.clientY - start.current.y;
+            start.current = null;
+            if (Math.abs(dx) > Math.max(42, Math.abs(dy))) advance(dx < 0 ? 1 : -1);
+          }} />
+        <div className="flex shrink-0 items-center justify-center gap-6 pt-4">
+          <button className="gallery-arrow" aria-label="Imagem anterior" onClick={() => advance(-1)}>
+            <ChevronLeft aria-hidden />
           </button>
-
-          <button
-            onClick={(event) => { event.stopPropagation(); goPrev(); }}
-            className="absolute left-3 z-10 border border-white/10 bg-black/20 p-3 text-white/70 transition hover:text-white"
-            aria-label="Imagem anterior"
-          >
-            <ChevronLeft size={30} />
+          <span className="text-sm tabular-nums" aria-live="polite" aria-atomic="true">
+            {active + 1} de {images.length}<span className="sr-only">, {images[active].alt}</span>
+          </span>
+          <button className="gallery-arrow" aria-label="Próxima imagem" onClick={() => advance(1)}>
+            <ChevronRight aria-hidden />
           </button>
-
-          <img
-            src={images[lightboxIndex].src}
-            alt={images[lightboxIndex].alt}
-            className="max-h-[85vh] max-w-full object-contain"
-            onClick={(event) => event.stopPropagation()}
-          />
-
-          <button
-            onClick={(event) => { event.stopPropagation(); goNext(); }}
-            className="absolute right-3 z-10 border border-white/10 bg-black/20 p-3 text-white/70 transition hover:text-white"
-            aria-label="Próxima imagem"
-          >
-            <ChevronRight size={30} />
-          </button>
-
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-xs uppercase tracking-[0.16em] text-white/45">
-            {lightboxIndex + 1} / {images.length}
-          </div>
         </div>
-      )}
-    </>
+      </dialog>
+    </section>
   );
 }

@@ -158,3 +158,60 @@ img {
     scroll-behavior: auto !important;
   }
 }
+
+/* O fundo da própria seção continua sob a navegação fixa. */
+html {
+  --nav-space: 78px;
+  scroll-padding-block: calc(var(--nav-space) + 12px) 84px;
+}
+@media (min-width: 48rem) {
+  html { --nav-space: 90px; }
+}
+.site-content { padding-top: var(--nav-space); }
+.site-content:has(> div > .salon-grid:first-child) { padding-top: 0; }
+.site-content > div > .salon-grid:first-child { padding-top: var(--nav-space); }
+
+.photo-rail {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 88%;
+  gap: 12px;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+}
+.photo-rail button { scroll-snap-align: start; cursor: zoom-in; }
+.photo-rail button:focus-visible { outline: 3px solid white; outline-offset: -6px; }
+@media (min-width: 40rem) {
+  .photo-rail { grid-auto-columns: calc((100% - 12px) / 2); }
+}
+@media (min-width: 64rem) {
+  .photo-rail { grid-auto-columns: calc((100% - 24px) / 3); }
+}
+.gallery-arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 1px solid currentColor;
+  cursor: pointer;
+}
+.gallery-arrow:hover { background: var(--color-brand-surface); color: var(--color-brand-ink); }
+.photo-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  padding: 60px 12px max(14px, env(safe-area-inset-bottom));
+  background: var(--color-brand-ink);
+  color: white;
+}
+.photo-dialog::backdrop { background: var(--color-brand-ink); }
+html:has(.photo-dialog[open]) { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .hair-card:hover img { transform: none; }
+}
