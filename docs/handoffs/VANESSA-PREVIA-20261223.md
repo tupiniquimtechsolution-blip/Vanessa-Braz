@@ -19,3 +19,9 @@ A [pasta de origem](https://drive.google.com/drive/folders/16dGWA3s7DInFaQQ1y76S
 ## Continuidade
 
 A versão de partida tinha CI e CodeQL bem-sucedidos, sem check Workers Builds no PR #9. Na branch histórica do PR #8 havia check de produção e de prévia. Não usar essa branch para testar alterações do PR #9. Aguardar comprovação do provedor para declarar a nova prévia disponível. Acompanhar checks do novo SHA. Homologação do proprietário e produção permanecem pendentes. Notion e Miro sem alterações.
+
+## Ativação da prévia na Cloudflare
+
+Em 23/12, a configuração do Worker vanessa-braz confirmou o vínculo com este repositório e a branch de produção `chatgpt/clandestine-layout-refresh`. O endereço previsto para a branch do PR #9 retornava 404. A opção de builds de prévia estava desativada. Foi habilitada e conferida após recarregar o painel. Mantidos o comando de prévia `npx wrangler preview` e o filtro de caminhos `*`. A configuração inclui outras branches de prévia do mesmo repositório. Nenhum merge ou comando de produção foi executado.
+
+A revisão anterior `0cb682c8791ec679b8b7db656f401ae8de0896ad` passou em [CI](https://github.com/tupiniquimtechsolution-blip/Vanessa-Braz/actions/runs/51314963669) com 49 testes e PostgreSQL, e em [CodeQL](https://github.com/tupiniquimtechsolution-blip/Vanessa-Braz/actions/runs/51314963656). Este registro aciona um novo build na branch do PR #9. Consultar a [descrição do PR](https://github.com/tupiniquimtechsolution-blip/Vanessa-Braz/pull/9) para o SHA, endereços e resultados da conferência desta revisão.
