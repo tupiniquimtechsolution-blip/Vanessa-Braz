@@ -435,3 +435,71 @@ html:has(.photo-dialog[open]) { overflow: hidden; }
   .service-spread { gap: 1.4rem; margin-top: .7rem; }
   .service-list label { min-height: 50px; }
 }
+
+/* A primeira tela alterna o destaque. Os dois temas dividem a grade em áreas iguais. */
+.finish-mosaic,
+.portfolio-grid {
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(6px, 1vw, 14px);
+}
+.finish-mosaic { grid-auto-rows: min(9vw, 90px); }
+.finish-mosaic > :nth-child(1), .finish-mosaic > :nth-child(3) { grid-row: span 7; }
+.finish-mosaic > :nth-child(2), .finish-mosaic > :nth-child(4) { grid-row: span 5; }
+.portfolio-toolbar, .portfolio-toolbar [role="group"], .portfolio-toolbar button {
+  display: flex;
+  align-items: center;
+}
+.portfolio-toolbar {
+  margin-bottom: 1.25rem;
+  justify-content: space-between;
+  font-size: .875rem;
+  color: var(--color-brand-wine);
+}
+.portfolio-toolbar [role="group"] {
+  padding: 3px;
+  background: #f1ecea;
+  border-radius: 999px;
+}
+.portfolio-toolbar button {
+  cursor: pointer;
+  gap: .4rem;
+  padding: 0 clamp(.6rem, 2vw, 1rem);
+  min-height: 44px;
+  border-radius: 999px;
+  font-size: .8125rem;
+}
+.portfolio-toolbar button[aria-pressed="true"] {
+  background: var(--color-brand-wine);
+  color: white;
+}
+.portfolio-grid { grid-auto-rows: 9vw; }
+.portfolio-grid > button {
+  min-height: 0;
+  border-radius: 4px;
+  grid-row: span 5;
+  cursor: zoom-in;
+}
+.portfolio-grid > button:focus-visible { outline: 3px solid white; outline-offset: -6px; }
+.portfolio-grid > button:nth-child(12n+3),
+.portfolio-grid > button:nth-child(12n+6),
+.portfolio-grid > button:nth-child(12n+8),
+.portfolio-grid > button:nth-child(12n+10) { grid-row: span 6; }
+.portfolio-grid > button:nth-child(12n+2),
+.portfolio-grid > button:nth-child(12n+5),
+.portfolio-grid > button:nth-child(12n+11) { grid-row: span 7; }
+.portfolio-grid > button:nth-last-child(-n+2) { grid-row: span 6; }
+@media (min-width: 48rem) {
+  .finish-mosaic, .portfolio-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .finish-mosaic { grid-auto-rows: auto; align-items: start; }
+  .finish-mosaic > .hair-card:nth-child(n) { grid-row: auto; aspect-ratio: 4/5; width: 100%; }
+  .finish-mosaic > :nth-child(even) { margin-top: min(5vw, 68px); }
+  .portfolio-grid { grid-auto-rows: min(20vw, 256px); }
+  .portfolio-grid > button:nth-child(n) { grid-row: span 1; }
+  .portfolio-grid > button:nth-child(12n+1),
+  .portfolio-grid > button:nth-child(12n+4),
+  .portfolio-grid > button:nth-child(12n+8),
+  .portfolio-grid > button:nth-child(12n+9) { grid-row: span 2; }
+  .portfolio-grid > button:nth-last-child(-n+2) { grid-column: span 2; grid-row: span 2; }
+}

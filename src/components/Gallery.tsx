@@ -1,21 +1,22 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, GalleryHorizontal, LayoutGrid, X } from 'lucide-react';
 import type { PortfolioImage } from '../lib/media';
 
-export default function Gallery({ images, service, to }: { images: PortfolioImage[] } & (
-  | { service: PortfolioImage['category']; to: string }
-  | { service?: undefined; to?: undefined }
+export default function Gallery({ images, service, to, allowGrid = false }: { images: PortfolioImage[] } & (
+  | { service: PortfolioImage['category']; to: string; allowGrid?: never }
+  | { service?: undefined; to?: undefined; allowGrid?: boolean }
 )) {
   const rail = useRef<HTMLDivElement | HTMLAnchorElement | null>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
+  const [grid, setGrid] = useState(allowGrid);
   const [active, setActive] = useState(0);
   const [range, setRange] = useState({ first: 0, last: 0 });
 
   useEffect(() => {
     const track = rail.current;
-    if (!track) return;
+    if (!track || grid) return;
     const measure = () => {
       const frame = track.getBoundingClientRect();
       const visible = Array.from(track.children).flatMap((child, i) => {
@@ -36,7 +37,7 @@ export default function Gallery({ images, service, to }: { images: PortfolioImag
       track.removeEventListener('scroll', measure);
       observer.disconnect();
     };
-  }, [images]);
+  }, [images, grid]);
 
   function move(step: number) {
     const track = rail.current;
@@ -56,19 +57,30 @@ export default function Gallery({ images, service, to }: { images: PortfolioImag
   if (!images.length) return null;
   return (
     <section className={service ? 'service-album' : undefined}
-      aria-label={service ? 'Trabalhos de ' + service : 'Galeria de trabalhos'} aria-roledescription="carrossel">
-      <div className="mb-4 flex items-center gap-2 text-brand-wine">
-        {service && <h2 className="mr-auto font-display text-3xl text-brand-text">{service}</h2>}
-        <span className="gallery-count mr-auto text-sm tabular-nums" aria-live="polite" aria-atomic="true">
-          {range.first + 1}{range.last !== range.first && `–${range.last + 1}`} de {images.length}
-        </span>
-        <button className="gallery-arrow" onClick={() => move(-1)} aria-label="Foto anterior">
-          <ChevronLeft aria-hidden />
-        </button>
-        <button className="gallery-arrow" onClick={() => move(1)} aria-label="Próxima foto">
-          <ChevronRight aria-hidden />
-        </button>
-      </div>
+      aria-label={service ? 'Trabalhos de ' + service : 'Galeria de trabalhos'} aria-roledescription={grid ? undefined : 'carrossel'}>
+      {allowGrid && (
+        <div className="portfolio-toolbar">
+          <span>{images.length} fotos</span>
+          <div role="group" aria-label="Visualização da galeria">
+            <button aria-pressed={grid} onClick={() => setGrid(true)}><LayoutGrid size={16} aria-hidden /> Grade</button>
+            <button aria-pressed={!grid} onClick={() => setGrid(false)}><GalleryHorizontal size={17} aria-hidden /> Carrossel</button>
+          </div>
+        </div>
+      )}
+      {!grid && (
+        <div className="mb-4 flex items-center gap-2 text-brand-wine">
+          {service && <h2 className="mr-auto font-display text-3xl text-brand-text">{service}</h2>}
+          <span className="gallery-count mr-auto text-sm tabular-nums" aria-live="polite" aria-atomic="true">
+            {range.first + 1}{range.last !== range.first && `–${range.last + 1}`} de {images.length}
+          </span>
+          <button className="gallery-arrow" onClick={() => move(-1)} aria-label="Foto anterior">
+            <ChevronLeft aria-hidden />
+          </button>
+          <button className="gallery-arrow" onClick={() => move(1)} aria-label="Próxima foto">
+            <ChevronRight aria-hidden />
+          </button>
+        </div>
+      )}
       {service ? (
         <Link ref={node => { rail.current = node; }} to={to} aria-label={'Ver serviços de ' + service.toLowerCase()}
           className="photo-rail scrollbar-hide" onKeyDown={event => {
@@ -84,7 +96,7 @@ export default function Gallery({ images, service, to }: { images: PortfolioImag
         </Link>
       ) : (
         <>
-          <div ref={node => { rail.current = node; }} className="photo-rail scrollbar-hide" onKeyDown={(event) => {
+          <div ref={node => { rail.current = node; }} className={grid ? 'portfolio-grid' : 'photo-rail scrollbar-hide'} onKeyDown={(event) => {
             const step = event.key === 'ArrowLeft' ? -1
               : event.key === 'ArrowRight' ? 1 : 0;
             if (!step) return;
@@ -95,7 +107,8 @@ export default function Gallery({ images, service, to }: { images: PortfolioImag
             items[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
           }}>
             {images.map((image, i) => (
-              <button key={image.src} className="hair-card relative overflow-hidden bg-brand-surface aspect-[4/5]"
+              <button key={image.src} data-category={image.category}
+                className={`hair-card relative overflow-hidden bg-brand-surface ${grid ? '' : 'aspect-[4/5]'}`}
                 aria-label={`Ampliar foto ${i + 1} de ${images.length}, ${image.alt}`}
                 aria-haspopup="dialog"
                 onClick={(event) => {

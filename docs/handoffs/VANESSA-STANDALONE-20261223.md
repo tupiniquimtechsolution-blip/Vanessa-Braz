@@ -33,7 +33,6 @@ As árvores foram obtidas em GitHub com `truncated=false`. Comparação usa cami
 - `apps/web/public/media/optimized/web/WhatsApp-Image-2026-09-12-at-10.26.49-51c5243a.webp` — `9680c4884e702d96455a86e0f84931669a5d461f`
 - `apps/web/public/media/optimized/web/WhatsApp-Image-2026-09-12-at-10.26.50-60105930.webp` — `ca0a2d60e419e7b9639a8a4a31f5b81122b19e1e`
 - `apps/web/public/media/optimized/web/WhatsApp-Image-2026-09-12-at-10.26.51-73104450.webp` — `a2c6784586dac1a0a9cf60c150c800b2e0ef75ad`
-- `apps/web/public/media/optimized/web/WhatsApp-Image-2026-09-12-at-10.26.52-6435adab.webp` — `5edf68ac79b97d343826a48aeefb1458bc4d9954`
 - `apps/web/public/media/optimized/web/WhatsApp-Image-2026-09-12-at-10.26.54-022828e2.webp` — `9629794e1ea7a582fc069f2bf5b93ba260893d9c`
 - `apps/web/public/media/optimized/web/WhatsApp-Image-2026-09-12-at-10.53.04-8e7252c4.webp` — `450e648478eba3b7694e5b0eb8284744928a8576`
 - `apps/web/public/media/optimized/web/WhatsApp-Image-2026-09-12-at-10.53.05-c6b7d30e.webp` — `d7e8f4d09acc48c93d35acd028037e9b4cd1fe1d`
@@ -124,9 +123,6 @@ As árvores foram obtidas em GitHub com `truncated=false`. Comparação usa cami
 - `apps/web/public/media/optimized/web/responsive/WhatsApp-Image-2026-09-12-at-10.26.51-73104450-320w.webp` — `96c117c3067549552edb35f99cd4ed91b6ccdd42`
 - `apps/web/public/media/optimized/web/responsive/WhatsApp-Image-2026-09-12-at-10.26.51-73104450-480w.webp` — `32131f7707f36975ac230b0db069236683c2afd9`
 - `apps/web/public/media/optimized/web/responsive/WhatsApp-Image-2026-09-12-at-10.26.51-73104450-640w.webp` — `cb8bb0ec9270a3574f59276c2ef948441ce281bb`
-- `apps/web/public/media/optimized/web/responsive/WhatsApp-Image-2026-09-12-at-10.26.52-6435adab-320w.webp` — `fcf0ed24d5e42be083ad7c4c6627b45c6a0ad164`
-- `apps/web/public/media/optimized/web/responsive/WhatsApp-Image-2026-09-12-at-10.26.52-6435adab-480w.webp` — `02f8fd18bf9398c56a234afc446d23cba0a79459`
-- `apps/web/public/media/optimized/web/responsive/WhatsApp-Image-2026-09-12-at-10.26.52-6435adab-640w.webp` — `047f587b1458d04ab303af23f382cfa8acdaf252`
 - `apps/web/public/media/optimized/web/responsive/WhatsApp-Image-2026-09-12-at-10.26.54-022828e2-320w.webp` — `9044b6386308078ae3a1574d1ada59d3c28421b3`
 - `apps/web/public/media/optimized/web/responsive/WhatsApp-Image-2026-09-12-at-10.26.54-022828e2-480w.webp` — `6cf61be30a9782cb786384636edb055321325060`
 - `apps/web/public/media/optimized/web/responsive/WhatsApp-Image-2026-09-12-at-10.26.54-022828e2-640w.webp` — `9e6f79f918c048c0ad86b3492155a3b6b224118b`

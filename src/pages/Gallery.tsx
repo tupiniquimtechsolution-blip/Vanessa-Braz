@@ -15,15 +15,15 @@ export default function GalleryPage() {
             </div>
             <h1 className="font-display text-5xl font-light leading-[1.02] md:text-6xl">Cabelos e unhas</h1>
             <p className="mt-6 max-w-2xl text-base leading-relaxed text-white/75 md:text-lg">
-              Escolha uma foto para ver os detalhes. Use as setas ou deslize para conhecer outros trabalhos do salão.
+              Toque em uma foto para ampliar. Deslize ou use as setas para ver outros trabalhos.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="bg-white py-16 md:py-24">
+      <section className="bg-white py-8 md:py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Gallery images={galleryImages} />
+          <Gallery images={galleryImages} allowGrid />
 
           <div className="mx-auto mt-20 max-w-2xl border-t border-brand-text/10 pt-10 text-center">
             <p className="text-sm leading-relaxed text-brand-muted">

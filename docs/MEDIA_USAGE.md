@@ -5,7 +5,7 @@
 O repositório contém o lote importado da pasta pública do Google Drive:
 
 - **Fonte:** https://drive.google.com/drive/folders/16dGWA3s7DInFaQQ1y76Sij8SWNpfEbMI
-- **Total:** 185 arquivos (157 imagens + 28 vídeos)
+- **Total:** 182 arquivos (154 imagens + 28 vídeos)
 - **Importado em:** 2026-09-12T15:24:22.405828+00:00
 - **Falhas:** 0
 
@@ -13,10 +13,10 @@ O repositório contém o lote importado da pasta pública do Google Drive:
 
 As mídias estão no repositório GitHub e são acessíveis via URLs raw:
 ```
-https://raw.githubusercontent.com/tupiniquimtechsolution-blip/Vanessa-Braz/main/apps/web/public/media/source/images/[nome]
+https://raw.githubusercontent.com/tupiniquimtechsolution-blip/Vanessa-Braz/standalone/manual-20261223/apps/web/public/media/source/images/[nome]
 ```
 
-O catálogo está em `src/lib/media.ts`.
+O catálogo está em `src/lib/media.ts`. Para a prévia, use apenas a seleção de `scripts/drive-selection.json` e os álbuns específicos aprovados. Os três registros retirados e os derivados identificados ficam bloqueados por conteúdo. Confira visualmente novos recortes e reexportações.
 
 ## Regra principal
 

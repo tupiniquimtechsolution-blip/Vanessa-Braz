@@ -61,7 +61,6 @@ const hair = [
   ['cobre', 'Cabelo longo em tom acobreado', photo('26.43')],
   ['escada', 'Cabelo escuro e liso junto à escada', photo('26.47 (1)')],
   ['mechas', 'Cabelo longo com mechas mais claras', photo('26.51')],
-  ['loiro', 'Cabelo loiro curto com raiz escura', photo('26.52')],
 ];
 const nails = [
   ['vermelho', 'Unhas vermelhas com detalhes prateados', optimized.gallery31, photo('26.32')],
@@ -94,10 +93,12 @@ export function selectPortfolio(random = Math.random) {
   const hands = n.map(([first]) => first);
 
   // A home usa um único ângulo de cada trabalho, sem reutilizar a capa.
-  const hero = covers.slice(0, 2);
-  const mosaic = [covers[2], hands[0], covers[3], hands[1], hands[2]];
-  const pair = [covers[4], hands[3]];
-  const strip = [covers[5], hands[4], covers[6], hands[5]];
+  // As duas categorias ganham uma foto de abertura. A maior varia por visita.
+  const [lead, other] = random() < 0.5 ? [covers, hands] : [hands, covers];
+  const hero = [lead[0], other[0]];
+  const mosaic = [other[1], lead[1], lead[2], other[2]];
+  const pair = [lead[3], other[3]];
+  const strip = [other[4], lead[4], other[5], lead[5]];
 
   // A segunda vista de um trabalho fica na metade oposta da sequência.
   // Intercalar as categorias também separa as fotos de esmaltes parecidos.
@@ -106,7 +107,8 @@ export function selectPortfolio(random = Math.random) {
     for (const [first, ...alternatives] of groups) {
       for (const angle of alternatives) {
         const size = sequence.length + 1;
-        const target = sequence.indexOf(first) + Math.floor(size / 2);
+        // Oito posições na grade intercalada evitam empilhar os ângulos da abertura.
+        const target = sequence.indexOf(first) + Math.ceil(size / 2);
         // Inserir antes da primeira vista também desloca o índice dela.
         const opposite = target < size ? target : target - size + 1;
         sequence.splice(opposite, 0, angle);
@@ -114,13 +116,8 @@ export function selectPortfolio(random = Math.random) {
     }
     return sequence;
   }
-  const allHair = withAngles(h);
-  const allNails = withAngles(n);
-  const gallery: PortfolioImage[] = [];
-  for (let i = 0; i < Math.max(allHair.length, allNails.length); i++) {
-    if (allHair[i]) gallery.push(allHair[i]);
-    if (allNails[i]) gallery.push(allNails[i]);
-  }
+  const [first, second] = lead === covers ? [withAngles(n), withAngles(h)] : [withAngles(h), withAngles(n)];
+  const gallery = first.slice(0, second.length).flatMap((photo, index) => [photo, second[index]]);
   return { hero, mosaic, pair, strip, gallery, covers, hands };
 }
 
@@ -129,7 +126,7 @@ export const portfolio = selectPortfolio();
 export const treatedHairImages = portfolio.covers.map((image) => image.src);
 export const galleryImages = portfolio.gallery;
 export const media = {
-  hero: treatedHairImages,
+  hero: portfolio.hero.map((image) => image.src),
   gallery: galleryImages.map((image) => image.src),
   details: portfolio.pair.map((image) => image.src),
   environment: [
@@ -148,15 +145,14 @@ export const media = {
   ],
 };
 
-// Hero principal: foto real de cabelo finalizado, substituindo a arte ilustrada anterior.
-export const heroImage = treatedHairImages[0];
+export const heroImage = media.hero[0];
 
 export const detailImages = media.details;
 export const environmentImages = media.environment;
 
 export const mediaStats = {
-  total: 185,
-  images: 157,
+  total: 182,
+  images: 154,
   videos: 28,
   optimizedBatchIntegrated: 8,
   publicGallerySelected: media.gallery.length,

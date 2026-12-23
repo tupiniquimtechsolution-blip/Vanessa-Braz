@@ -2,7 +2,9 @@
 
 ## Visão Geral
 
-Este documento mapeia todas as mídias referenciadas no frontend, sua origem, uso e status.
+Na prévia independente, a página inicial exibe seis trabalhos de cabelos e seis de unhas. A galeria intercala sete fotos de cada categoria. Os dois painéis de Serviços têm a mesma quantidade de fotos. A lista de arquivos publicados está em `scripts/drive-selection.json` e `src/lib/service-albums.json`. Veja o [registro de curadoria](handoffs/VANESSA-MIDIA-20261223.md).
+
+As tabelas por seção abaixo documentam o layout anterior.
 
 ---
 
@@ -11,7 +13,7 @@ Este documento mapeia todas as mídias referenciadas no frontend, sua origem, us
 ### 1. Acervo Real (GitHub)
 - **Origem:** Repositório `tupiniquimtechsolution-blip/Vanessa-Braz`
 - **Caminho:** `apps/web/public/media/source/`
-- **Total:** 185 arquivos (157 imagens + 28 vídeos)
+- **Total:** 182 arquivos (154 imagens + 28 vídeos)
 - **Manifesto:** `media-manifest.json`
 - **Acesso:** URLs raw do GitHub
 
@@ -23,7 +25,7 @@ Este documento mapeia todas as mídias referenciadas no frontend, sua origem, us
 
 ---
 
-## Mídias em Uso (Catálogo: `src/lib/media.ts`)
+## Mídias no layout anterior (Catálogo: `src/lib/media.ts`)
 
 ### Hero (1 imagem)
 | Arquivo | Seção | Descrição |
@@ -44,7 +46,6 @@ Este documento mapeia todas as mídias referenciadas no frontend, sua origem, us
 | `WhatsApp Image 2026-09-12 at 10.26.45.jpeg` | Home → Galeria, /galeria | Resultado real |
 | `WhatsApp Image 2026-09-12 at 10.26.47 (1).jpeg` | Home → Galeria, /galeria | Resultado real |
 | `WhatsApp Image 2026-09-12 at 10.26.50.jpeg` | Home → Galeria, /galeria | Resultado real |
-| `WhatsApp Image 2026-09-12 at 10.26.52.jpeg` | Home → Galeria, /galeria | Resultado real |
 | `WhatsApp Image 2026-09-12 at 10.53.04.jpeg` | Home → Galeria, /galeria | Resultado real |
 | `WhatsApp Image 2026-09-12 at 10.53.07.jpeg` | Home → Galeria, /galeria | Resultado real |
 | `WhatsApp Image 2026-09-12 at 10.53.29.jpeg` | Home → Galeria, /galeria | Resultado real |
@@ -143,8 +144,8 @@ https://raw.githubusercontent.com/tupiniquimtechsolution-blip/Vanessa-Braz/main/
 
 | Métrica | Valor |
 |---------|-------|
-| Total de mídias no acervo | 185 |
-| Imagens no acervo | 157 |
+| Total de mídias no acervo | 182 |
+| Imagens no acervo | 154 |
 | Vídeos no acervo | 28 |
 | Mídias referenciadas no código | 43 (39 imagens + 4 vídeos) |
 | Imagens de IA (legado) | 7 (NÃO utilizadas) |

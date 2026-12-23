@@ -93,12 +93,12 @@ export default function Home() {
                   fetchPriority="high"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
-                <div className="absolute bottom-0 left-0 right-0 flex lg:pl-[40%] items-end justify-between gap-4 p-5 sm:p-7">
+                <div className="absolute bottom-0 left-0 right-0 flex pl-[40%] items-end justify-between gap-4 py-5 pr-5 sm:py-7 sm:pr-7">
                   <div>
                     <p className="text-[10px] uppercase tracking-[0.22em] text-brand-secondary">Portfólio</p>
-                    <p className="mt-1 max-w-xs text-sm text-white/70">Cabelos finalizados no salão.</p>
+                    <p className="mt-1 max-w-xs text-sm text-white/70">{hero[0].category} no salão.</p>
                   </div>
-                  <span className="hidden border border-white/20 bg-black/25 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-white/60 backdrop-blur sm:block lg:hidden">
+                  <span className="hidden border border-white/20 bg-black/25 px-3 py-2 text-[10px] uppercase tracking-[0.16em] text-white/60 backdrop-blur md:block lg:hidden">
                     Vanessa Braz
                   </span>
                 </div>
@@ -106,7 +106,7 @@ export default function Home() {
             </div>
 
             {hero[1] && (
-              <div className="absolute -bottom-7 -left-2 hidden w-[38%] border border-white/10 bg-brand-night p-2 shadow-2xl lg:block xl:-left-10">
+              <div className="absolute -bottom-5 -left-2 w-[38%] border border-white/10 bg-brand-night p-1.5 shadow-2xl sm:p-2 lg:-bottom-7 xl:-left-10">
                 <div className="aspect-[4/5] overflow-hidden">
                   <img
                     src={hero[1].src}
@@ -198,24 +198,14 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid auto-rows-[210px] grid-cols-2 gap-2 md:auto-rows-[270px] md:grid-cols-12 md:gap-3">
-            {mosaic.map(({ src, alt }, index) => {
-              const layout = [
-                'col-span-2 row-span-2 md:col-span-5',
-                'col-span-1 md:col-span-3',
-                'col-span-1 md:col-span-4',
-                'col-span-1 md:col-span-4',
-                'col-span-1 md:col-span-3',
-              ][index];
-
-              return (
-                <div key={src} className={`hair-card group relative overflow-hidden bg-brand-surface ${layout}`}>
-                  <img src={src} alt={alt} className="h-full w-full object-cover" loading="lazy" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-70 transition group-hover:opacity-90" />
-                  <span className="absolute bottom-3 left-3 text-[9px] uppercase tracking-[0.18em] text-white/65">Vanessa Braz</span>
-                </div>
-              );
-            })}
+          <div className="finish-mosaic">
+            {mosaic.map(({ src, alt }) => (
+              <div key={src} className="hair-card group relative overflow-hidden bg-brand-surface">
+                <img src={src} alt={alt} className="h-full w-full object-cover" loading="lazy" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent opacity-70 transition group-hover:opacity-90" />
+                <span className="absolute bottom-3 left-3 text-[9px] uppercase tracking-[0.18em] text-white/65">Vanessa Braz</span>
+              </div>
+            ))}
           </div>
 
           <div className="mt-10 flex justify-center">

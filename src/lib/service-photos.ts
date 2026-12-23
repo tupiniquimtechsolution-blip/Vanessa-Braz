@@ -16,6 +16,10 @@ export function servicePhotos(category: Area, items: ServicePhoto[], random = Ma
   return photos;
 }
 
-export const serviceGalleries = (['Cabelos', 'Unhas'] as const).map((category) => ({
+const collections = (['Cabelos', 'Unhas'] as const).map((category) => ({
   category, photos: servicePhotos(category, albums[category].items),
 }));
+
+// Sortear antes de limitar para que todos os trabalhos possam aparecer a cada visita.
+const count = Math.min(...collections.map(album => album.photos.length));
+export const serviceGalleries = collections.map(album => ({ ...album, photos: album.photos.slice(0, count) }));

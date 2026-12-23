@@ -59,7 +59,6 @@ Seleção pública priorizada no código:
 - `WhatsApp Image 2026-09-12 at 10.26.43.jpeg`
 - `WhatsApp Image 2026-09-12 at 10.26.47 (1).jpeg`
 - `WhatsApp Image 2026-09-12 at 10.26.51.jpeg`
-- `WhatsApp Image 2026-09-12 at 10.26.52.jpeg`
 - `WhatsApp Image 2026-09-12 at 10.53.33.jpeg`
 
 Excluídas da vitrine pública padrão por apresentarem cabelo em estágio de processo/desalinhado:

@@ -3,7 +3,29 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 
+// SHA-256 dos originais retirados e IDs de blob Git dos derivados históricos.
+// Bloqueia cópias renomeadas inclusive nos álbuns específicos de serviços.
+const retired = new Set([
+  '60ad02c7fa6b76a9e146f9da3f8ad3541ac86efafd65b9e9a21fb7b6471fd009',
+  '83e6342fe9dc57d82fa0396c503c4557ed149252c5b9e5a1aef9d345432c385f',
+  '6435adabc2edcfc3b2d45c34ab396abfcbc66afc24b7c10a562650ecf9cf3c69',
+  '5edf68ac79b97d343826a48aeefb1458bc4d9954',
+  'fcf0ed24d5e42be083ad7c4c6627b45c6a0ad164',
+  '02f8fd18bf9398c56a234afc446d23cba0a79459',
+  '047f587b1458d04ab303af23f382cfa8acdaf252',
+]);
+
+export function assertPublishable(bytes) {
+  const hash = createHash('sha256').update(bytes).digest('hex');
+  const blob = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  if (retired.has(hash) || retired.has(blob)) throw new Error('Mídia retirada do portfólio');
+  return hash;
+}
+
 export const selection = JSON.parse(readFileSync(new URL('./drive-selection.json', import.meta.url), 'utf8'));
+if (selection.items.some(({ sha256 }) => retired.has(sha256))) {
+  throw new Error('Mídia retirada do portfólio');
+}
 export const portfolioAssets = selection.items.flatMap(({ original, sha256, outputs }) =>
   outputs ?? [{ path: 'media/source/images/' + original, sha256 }]);
 
@@ -25,6 +47,7 @@ export function collectServiceAssets(collections) {
           !alt?.trim() || !/^[a-f0-9]{64}$/.test(sha256) || files.has(path)) {
         throw new Error('Foto de serviço inválida ou repetida');
       }
+      if (retired.has(sha256)) throw new Error('Mídia retirada do portfólio');
       files.add(path);
       return { path, sha256 };
     });
@@ -35,7 +58,7 @@ export const serviceAssets = collectServiceAssets(albums);
 export const assets = [...portfolioAssets, ...serviceAssets];
 
 export function verifyBytes(bytes, sha256, name) {
-  if (createHash('sha256').update(bytes).digest('hex') !== sha256) {
+  if (assertPublishable(bytes) !== sha256) {
     throw new Error('Conteúdo divergente da seleção do Drive: ' + name);
   }
 }
