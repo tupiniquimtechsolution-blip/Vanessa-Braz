@@ -82,3 +82,6 @@ npm run build
 - CI: `.github/workflows/ci.yml`
 - CodeQL: `.github/workflows/codeql.yml`
 - Dependabot: `.github/dependabot.yml`
+
+## Anti-AI slop e critérios de homologação visual (proprietário, 23/12/2026)
+Antes de UI, leia `.agents/skills/anti-ai-slop/SKILL.md`, `docs/DESIGN_ACCEPTANCE.md` e as subskills por necessidade. Aplicar durante todo o projeto e validar no fim, preservando a direção existente. Não substituir ativos reais nem inventar logotipo/dados. Não confirmar release sem gates.
