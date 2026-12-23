@@ -1,6 +1,7 @@
+import WhatsAppIcon from './WhatsAppIcon';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Instagram, MapPin, Menu, MessageCircle, Phone, X } from 'lucide-react';
+import { Instagram, MapPin, Menu, Phone, X } from 'lucide-react';
 import {
   businessInfo,
   businessMapsUrl,
@@ -166,7 +167,7 @@ export default function Layout({ children }: LayoutProps) {
                 </li>
                 <li>
                   <a href={businessMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-2 transition hover:text-white">
-                    <MapPin size={15} /> {businessInfo.address}
+                    <MapPin className="shrink-0" size={15} /> {businessInfo.address}, {businessInfo.city} – {businessInfo.state}
                   </a>
                 </li>
                 <li className="pt-2 text-xs text-white/65">Disponibilidade: confirme pelos canais oficiais.</li>
@@ -189,10 +190,10 @@ export default function Layout({ children }: LayoutProps) {
           href={`https://wa.me/${businessInfo.whatsapp}?text=${encodeURIComponent('Olá! Gostaria de informações sobre agendamento.')}`}
           target="_blank"
           rel="noopener noreferrer"
-          className="fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center border border-white/10 bg-brand-wine text-white shadow-2xl shadow-black/25 transition hover:-translate-y-0.5 hover:bg-brand-accent"
+          className="whatsapp-float fixed z-40 grid place-items-center rounded-full bg-[#137653] text-white shadow-lg transition hover:bg-[#095d41]"
           aria-label="Contato via WhatsApp"
         >
-          <MessageCircle size={24} />
+          <WhatsAppIcon size={30} />
         </a>
       )}
     </div>

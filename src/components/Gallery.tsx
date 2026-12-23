@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { PortfolioImage } from '../lib/media';
 
-export default function Gallery({ images }: { images: PortfolioImage[] }) {
+export default function Gallery({ images, service }: {
+  images: PortfolioImage[];
+  service?: PortfolioImage['category'];
+}) {
   const rail = useRef<HTMLDivElement>(null);
   const modal = useRef<HTMLDialogElement>(null);
   const start = useRef<{ x: number; y: number } | null>(null);
@@ -37,11 +40,12 @@ export default function Gallery({ images }: { images: PortfolioImage[] }) {
   function move(step: number) {
     const track = rail.current;
     if (!track) return;
-    const target = step > 0 && range.last === images.length - 1 ? 0
-      : step < 0 && range.first === 0 ? images.length - 1
-      : range.first + step;
-    const item = track.children[target] as HTMLElement;
-    track.scrollTo({ left: item.offsetLeft });
+    const positions = [...new Set(Array.from(track.children, (node) =>
+      Math.min((node as HTMLElement).offsetLeft, track.scrollWidth - track.clientWidth)))];
+    const left = step > 0
+      ? positions.find(x => x > track.scrollLeft + 2) ?? 0
+      : positions.slice().reverse().find(x => x < track.scrollLeft - 2) ?? positions[positions.length - 1];
+    track.scrollTo({ left });
   }
 
   function advance(step: number) {
@@ -50,9 +54,11 @@ export default function Gallery({ images }: { images: PortfolioImage[] }) {
 
   if (!images.length) return null;
   return (
-    <section aria-label="Galeria de trabalhos" aria-roledescription="carrossel">
+    <section className={service ? 'service-album' : undefined}
+      aria-label={service ? 'Trabalhos de ' + service : 'Galeria de trabalhos'} aria-roledescription="carrossel">
       <div className="mb-4 flex items-center gap-2 text-brand-wine">
-        <span className="mr-auto text-sm tabular-nums" aria-live="polite" aria-atomic="true">
+        {service && <h2 className="mr-auto font-display text-3xl text-brand-text">{service}</h2>}
+        <span className="gallery-count mr-auto text-sm tabular-nums" aria-live="polite" aria-atomic="true">
           {range.first + 1}{range.last !== range.first && `–${range.last + 1}`} de {images.length}
         </span>
         <button className="gallery-arrow" onClick={() => move(-1)} aria-label="Foto anterior">
@@ -63,7 +69,8 @@ export default function Gallery({ images }: { images: PortfolioImage[] }) {
         </button>
       </div>
       <div ref={rail} className="photo-rail scrollbar-hide" onKeyDown={(event) => {
-        const step = event.key === 'ArrowLeft' ? -1 : event.key === 'ArrowRight' ? 1 : 0;
+        const step = event.key === 'ArrowLeft' || (service && event.key === 'ArrowUp') ? -1
+          : event.key === 'ArrowRight' || (service && event.key === 'ArrowDown') ? 1 : 0;
         if (!step) return;
         event.preventDefault();
         const items = Array.from(event.currentTarget.querySelectorAll('button'));
@@ -72,7 +79,7 @@ export default function Gallery({ images }: { images: PortfolioImage[] }) {
         items[next].scrollIntoView({ block: 'nearest', inline: 'nearest' });
       }}>
         {images.map((image, i) => (
-          <button key={image.src} className="hair-card relative aspect-[4/5] overflow-hidden bg-brand-surface"
+          <button key={image.src} className={'hair-card relative overflow-hidden bg-brand-surface ' + (service ? '' : 'aspect-[4/5]')}
             aria-label={`Ampliar foto ${i + 1} de ${images.length}, ${image.alt}`}
             aria-haspopup="dialog"
             onClick={(event) => {

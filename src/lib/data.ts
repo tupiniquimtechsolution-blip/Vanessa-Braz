@@ -61,7 +61,7 @@ export const testimonials: Array<{ id: string; name: string; text: string; ratin
 
 export const businessHours = null;
 
-// Dados confirmados pelo owner em 22/09/2026. Campos não confirmados permanecem PENDING internamente.
+// Dados do salão e ficha do Google indicada pelo proprietário, conferida em 23/12/2026.
 export const businessInfo = {
   name: 'Vanessa Braz',
   tagline: 'Beleza & Autoestima',
@@ -71,12 +71,26 @@ export const businessInfo = {
   email: PENDING,
   instagram: '@vanessabraz_belezaeautoestima',
   instagramUrl: 'https://www.instagram.com/vanessabraz_belezaeautoestima/',
-  address: 'Rua Redenção 88',
-  city: PENDING,
-  state: PENDING,
+  address: 'Rua Redenção, 88 – Chácara Tatuapé',
+  city: 'São Paulo',
+  state: 'SP',
+  cep: '03060-010',
+  google: {
+    url: 'https://share.google/c0KTAUclhurOzrbkd',
+    placeId: 'ChIJl8oKIeVZzpQRsmUIwRF3yMo',
+    rating: 5,
+    reviews: 8,
+    checked: '23/12/2026',
+    hours: [
+      ['Segunda a quinta', '8h às 18h'],
+      ['Sexta e sábado', '9h às 18h'],
+    ],
+  },
 };
 
-export const businessMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(businessInfo.address)}`;
+const place = encodeURIComponent('Vanessa Braz Beleza e Autoestima, Rua Redenção, 88, Tatuapé, São Paulo');
+export const businessMapsUrl = `https://www.google.com/maps/search/?api=1&query=${place}&query_place_id=${businessInfo.google.placeId}`;
+export const embeddedMap = `https://www.google.com/maps?q=${place}&z=16&output=embed&hl=pt-BR`;
 export const businessPhoneUrl = `tel:+${businessInfo.whatsapp}`;
 
 export const faqItems = [

@@ -2,7 +2,8 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Clock, Instagram, MessageCircle } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { formatCurrency } from '../lib/store';
-import { portfolio } from '../lib/media';
+import Gallery from '../components/Gallery';
+import { serviceGalleries } from '../lib/service-photos';
 import type { CatalogService } from '../lib/catalog';
 import { loadPublicCatalog } from '../lib/public-catalog';
 import { businessInfo, isPublicHandleConfigured, isWhatsAppConfigured } from '../lib/data';
@@ -26,15 +27,15 @@ export default function Services() {
 
   return (
     <div>
-      <section className="bg-brand-background py-12 md:py-16">
+      <section className="pt-10 md:pt-14">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
-            <p className="mb-4 text-sm uppercase tracking-[0.2em] text-brand-wine">Serviços</p>
-            <h1 className="mb-6 font-display text-4xl font-light leading-tight text-brand-text md:text-5xl lg:text-6xl">
-              Catálogo de serviços
+            <p className="salon-kicker">Serviços</p>
+            <h1 className="salon-title mb-4">
+              Cabelos <em>e unhas</em>
             </h1>
             <p className="max-w-2xl text-lg leading-relaxed text-brand-muted">
-              Escolha uma referência e consulte o salão para saber o valor, a duração e os horários disponíveis.
+              Deslize para ver mais trabalhos. Toque em uma foto para ampliar.
             </p>
           </div>
         </div>
@@ -72,23 +73,22 @@ export default function Services() {
         </section>
       )}
 
-      <section className="bg-white py-12 md:py-20">
+      <section className="pt-8 pb-16 md:pt-10">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           {filteredServices.length === 0 ? (
             <div>
-              <div className="grid gap-10 md:grid-cols-2 md:gap-6">
-                {[portfolio.covers[0], portfolio.hands[0]].map((photo) => (
-                  <article key={photo.category}>
-                    <img src={photo.src} alt={photo.alt} className="aspect-[5/4] w-full object-cover" />
-                    <h2 className="mt-5 font-display text-3xl">{photo.category}</h2>
-                    <Link to={photo.category === 'Cabelos' ? '/agendar?area=cabelos' : '/agendar?area=unhas'}
-                      className="inline-flex items-center gap-2 py-3 text-sm text-brand-wine hover:underline">
-                      Consultar horário para {photo.category.toLowerCase()} <ArrowRight size={16} />
+              <div className="grid gap-12 lg:grid-cols-2 lg:gap-10">
+                {serviceGalleries.map(({ category, photos }) => (
+                  <article key={category} className="min-w-0">
+                    <Gallery images={photos} service={category} />
+                    <Link to={'/agendar?area=' + category.toLowerCase()}
+                      className="mt-4 flex min-h-12 items-center justify-between gap-2 border-b border-brand-rose py-2 text-brand-wine hover:border-brand-wine">
+                      Consultar horário para {category.toLowerCase()} <ArrowRight size={18} />
                     </Link>
                   </article>
                 ))}
               </div>
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 {whatsappUrl && (
                   <a
                     href={whatsappUrl}
