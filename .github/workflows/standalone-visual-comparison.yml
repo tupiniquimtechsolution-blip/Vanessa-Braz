@@ -1,0 +1,89 @@
+name: Standalone visual comparison
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    if: github.event_name == 'workflow_dispatch' || github.head_ref == 'standalone/manual-20261223'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: A-arena
+            revision: 74dd4b81964b92dd8e5730f55c04bbbc0d2314ea
+          - label: B-visual-pr8
+            revision: 6bf8a704c4dc95feff3667d3b0bbfeb3aee1fec3
+    env:
+      VITE_DEMO_CATALOG: 'false'
+      VITE_SUPABASE_URL: ''
+      VITE_SUPABASE_ANON_KEY: ''
+    steps:
+      - name: Checkout review utilities
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          path: review-runner
+          persist-credentials: false
+      - name: Checkout exact historical snapshot
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ matrix.revision }}
+          path: snapshot
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 22
+      - name: Build unchanged historical snapshot
+        working-directory: snapshot
+        run: |
+          npm ci
+          npm run build
+          git rev-parse HEAD > REVISION.txt
+      - name: Package local preview
+        run: |
+          mkdir -p review-build
+          cp -a snapshot/dist review-build/dist
+          cp snapshot/REVISION.txt review-build/
+          cp review-runner/scripts/serve-preview.py review-build/
+      - name: Upload actual built site
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: build-${{ matrix.label }}-${{ github.run_id }}
+          path: review-build/
+          if-no-files-found: error
+          retention-days: 3
+      - name: Install same visual testing runtime
+        working-directory: snapshot
+        run: |
+          mkdir -p scripts
+          cp ../review-runner/scripts/ui-visual-review.cjs scripts/visual-comparison.cjs
+          npm install --no-save --package-lock=false playwright@1.55.0
+          npx playwright@1.55.0 install --with-deps chromium
+      - name: Start loopback preview
+        working-directory: snapshot
+        run: |
+          nohup npm run preview -- --host 127.0.0.1 --port 4173 > /tmp/vanessa-preview.log 2>&1 &
+          for i in {1..30}; do
+            if curl --fail --silent http://127.0.0.1:4173/ >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/vanessa-preview.log
+          exit 1
+      - name: Capture desktop and mobile
+        working-directory: snapshot
+        run: node scripts/visual-comparison.cjs
+      - name: Upload visual evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: screenshots-${{ matrix.label }}-${{ github.run_id }}
+          path: snapshot/visual-review/
+          if-no-files-found: warn
+          retention-days: 3
