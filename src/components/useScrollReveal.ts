@@ -5,7 +5,7 @@ const targets = [
   '.home-menu a', '.finish-mosaic .hair-card', '.portfolio-grid button', '.portfolio-toolbar',
   '.service-panels article', '.service-list legend', '.service-list label',
   '.contact-link', '.visit h2', '.visit-grid > *', '.prose section',
-  '.booking-calendar', '.booking-details > :is(label,div,a)', '.wax-showcase > div',
+  '.booking-calendar', '.booking-details > :is(label,div,a)',
   '.faq-list > button', 'footer .grid > div',
 ].join(',');
 

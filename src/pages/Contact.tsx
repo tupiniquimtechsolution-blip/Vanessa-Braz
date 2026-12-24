@@ -1,3 +1,4 @@
+import { attendanceUrl } from '../lib/attendance';
 import { ArrowUpRight, ChevronRight, Instagram, Phone, Star } from 'lucide-react';
 import WhatsAppIcon from '../components/WhatsAppIcon';
 import { businessInfo as salon, businessMapsUrl, embeddedMap, businessPhoneUrl, isPublicHandleConfigured, isWhatsAppConfigured } from '../lib/data';
@@ -7,7 +8,7 @@ export default function Contact() {
   const links = [
     {
       title: 'WhatsApp', detail: 'Conversar com a Vanessa', icon: <WhatsAppIcon />,
-      href: isWhatsAppConfigured(salon.whatsapp) && `https://wa.me/${salon.whatsapp}?text=${encodeURIComponent('Olá! Gostaria de informações e de agendar um horário.')}`,
+      href: isWhatsAppConfigured(salon.whatsapp) && attendanceUrl(salon.whatsapp, 'VBCONTATO'),
     },
     {
       title: 'Instagram', detail: salon.instagram, icon: <Instagram size={22} />,
@@ -23,7 +24,7 @@ export default function Contact() {
           <div>
             <p className="salon-kicker">Contato</p>
             <h1 className="salon-title">Fale com a <em>Vanessa</em></h1>
-            <p className="mt-4 max-w-sm text-[#665b60]">Quer tirar uma dúvida ou combinar um horário? Escolha como prefere conversar.</p>
+            <p className="mt-4 max-w-sm text-brand-muted">Quer tirar uma dúvida ou combinar um horário? Escolha como prefere conversar.</p>
           </div>
           <nav aria-label="Canais de contato" className="grid gap-3">
             {links.map(({ title, detail, icon, href }) => href && (
@@ -56,7 +57,7 @@ export default function Contact() {
                   <Star key={i} size={16} fill={i < Math.round(google.rating) ? 'currentColor' : 'none'} />)}</span>
                 <span>{google.reviews} avaliações no Google <ArrowUpRight className="inline" size={15} aria-hidden /></span>
               </a>
-              <p className="mt-1 text-xs text-[#675c60]">Dados da ficha consultados em {google.checked}.</p>
+              <p className="mt-1 text-xs text-brand-muted">Dados da ficha consultados em {google.checked}.</p>
             </div>
             <iframe loading="lazy" title="Mapa do salão Vanessa Braz no Tatuapé" src={embeddedMap}
               allowFullScreen referrerPolicy="no-referrer" />

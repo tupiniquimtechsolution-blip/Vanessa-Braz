@@ -104,7 +104,7 @@ export const faqItems = [
   },
   {
     question: 'Quais são as formas de pagamento?',
-    answer: 'A Vanessa informa as opções de pagamento pelo WhatsApp. Você pode perguntar na mesma conversa em que combinar o horário. Não há cobrança pelo site.',
+    answer: 'Aceitamos Pix e cartões Visa e Mastercard, tanto no crédito quanto no débito. Não há cobrança pelo site.',
   },
   {
     question: 'Quando vou saber o valor dos serviços?',

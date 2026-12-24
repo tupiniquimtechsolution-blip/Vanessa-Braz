@@ -45,7 +45,7 @@ export default function Terms() {
           <section>
             <h2 className="font-display text-xl font-semibold text-brand-primary">4. Pagamentos</h2>
             <p>
-              O site não realiza pagamentos online nesta etapa. A Vanessa informa os valores pelo WhatsApp após o agendamento. Combine a forma de pagamento diretamente com o salão.
+              O site não realiza pagamentos online nesta etapa. A Vanessa informa os valores pelo WhatsApp após o agendamento. O salão aceita Pix e cartões Visa e Mastercard no crédito e no débito.
             </p>
           </section>
 

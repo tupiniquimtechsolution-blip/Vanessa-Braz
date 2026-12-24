@@ -1,3 +1,4 @@
+import { attendanceUrl } from '../lib/attendance';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, Check, Instagram, Plus } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -23,7 +24,7 @@ export default function Services() {
   const suffix = query ? '?' + query : '';
   const group = groups.find(item => item.slug === slug);
   const whatsappUrl = isWhatsAppConfigured(businessInfo.whatsapp)
-    ? `https://wa.me/${businessInfo.whatsapp}?text=${encodeURIComponent('Olá! Gostaria de conhecer os serviços do salão.')}`
+    ? attendanceUrl(businessInfo.whatsapp, 'VBSERVICOS')
     : null;
 
   if (!groups.length) return <div role="status" className="p-8">Carregando serviços…</div>;
@@ -39,7 +40,7 @@ export default function Services() {
           <div>
             <p className="salon-kicker">Serviços</p>
             <h1 className="salon-title">{group.title}</h1>
-            <p className="mt-3 text-[#4f4147]">Escolha um ou mais serviços para o mesmo horário.</p>
+            <p className="mt-3 text-brand-muted">Escolha um ou mais serviços para o mesmo horário. Algumas imagens são ilustrativas.</p>
             {group.sections.length > 1 && (
               <nav className="section-jumps" aria-label="Ir para uma seção">
                 {group.sections.map((section, i) => (
@@ -69,8 +70,7 @@ export default function Services() {
                               setParams(selectionQuery(next), { replace: true, state: selectionState(next) });
                             }} />
                           <span className="card-photo">
-                            <img src={card.src} alt="" loading="lazy" />
-                            <small>{card.illustrative ? 'Imagem ilustrativa' : 'Acervo do salão'}</small>
+                            <img src={card.src} alt={card.illustrative ? 'Imagem ilustrativa' : 'Acervo do salão'} loading="lazy" />
                           </span>
                           <span className="card-copy">
                             <span className="card-name">{item.name}</span>
@@ -102,7 +102,7 @@ export default function Services() {
               {selected.length ? (
                 <Link state={state} to={'/agendar' + suffix} className="booking-send">Agendar <ArrowRight size={17} /></Link>
               ) : <button className="booking-send" disabled>Agendar <ArrowRight size={17} /></button>}
-              <p className="mt-3 text-sm text-[#56464c]">Após o agendamento, a Vanessa informa os valores pelo WhatsApp.</p>
+              <p className="mt-3 text-sm text-brand-muted">Após o agendamento, a Vanessa informa os valores pelo WhatsApp.</p>
             </div>
           </aside>
         </div>
@@ -119,11 +119,11 @@ export default function Services() {
     <div className="mx-auto max-w-7xl px-4 pt-10 pb-16 sm:px-6 md:pt-14 lg:px-8">
       <p className="salon-kicker">Serviços</p>
       <h1 className="salon-title mb-4">Cabelos, unhas <em>e depilação</em></h1>
-      <p className="max-w-2xl text-lg leading-relaxed text-[#514449]">
-        Deslize para ver mais trabalhos. Toque no painel para escolher os serviços.
+      <p className="max-w-2xl text-lg leading-relaxed text-brand-muted">
+        Deslize para ver mais fotos. Toque no painel para escolher os serviços. As imagens de depilação são ilustrativas.
       </p>
       <div className="service-panels mt-8 grid gap-10 md:mt-10">
-        {serviceGalleries.map(({ category, photos, slug, illustrative }) => {
+        {serviceGalleries.map(({ category, photos, slug }) => {
           const to = '/servicos/' + slug + suffix;
           return (
             <article key={category} className="min-w-0">
@@ -131,7 +131,6 @@ export default function Services() {
               <Link state={state} to={to} className="service-line">
                 Ver serviços de {category.toLowerCase()} <ArrowRight size={18} />
               </Link>
-              {illustrative && <p className="illustration-note mt-2">Imagens ilustrativas</p>}
             </article>
           );
         })}
@@ -139,7 +138,7 @@ export default function Services() {
       <div className="mt-12 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
         {whatsappUrl && (
           <a href={whatsappUrl} target="_blank" rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 bg-brand-wine px-6 py-3.5 text-sm font-semibold text-white transition hover:bg-brand-primary">
+            className="inline-flex items-center justify-center gap-2 primary-link px-6 py-3.5 text-sm font-semibold text-white transition">
             <WhatsAppIcon size={19} /> Consultar no WhatsApp
           </a>
         )}

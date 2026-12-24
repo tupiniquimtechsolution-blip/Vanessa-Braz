@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### 2026-12-24 · Prévia do salão
+- Tema pastel e escuro, escala responsiva, cantos arredondados e favicon circular.
+- Pagamento informado no rodapé e nas dúvidas. Galeria de cabelos e unhas sem legendas.
+- Gatilhos de atendimento nas mensagens e roteiro de configuração dos canais.
+
 ### Standalone — 2026-12-23
 - ADR 0004: site independente, agendamento manual e Cloudflare preferencial, sem Supabase obrigatório.
 - Catálogo público local e confirmado; AuthProvider não montado no site público. Backend histórico preservado.

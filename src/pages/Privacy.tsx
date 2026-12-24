@@ -29,7 +29,7 @@ export default function Privacy() {
           <section>
             <h2 className="font-display text-xl font-semibold text-brand-primary">2. Dados no fluxo</h2>
             <p>
-              A solicitação manual utiliza nome, serviço, data e horário de interesse para compor uma mensagem no navegador. Este fluxo não cria contas, nem grava a solicitação em um banco do site. Ao abrir o WhatsApp, a mensagem é incluída no link; para o Instagram, ela é copiada para que você possa colar e enviar pelo Direct.
+              A solicitação manual utiliza nome, serviço, data e horário de interesse para compor uma mensagem no navegador. O navegador pode guardar a sua preferência de tema neste dispositivo. Este fluxo não cria contas, nem grava a solicitação em um banco do site. Ao abrir o WhatsApp, a mensagem é incluída no link; para o Instagram, ela é copiada para que você possa colar e enviar pelo Direct.
             </p>
             <p className="mt-3">A página de contato exibe um mapa do Google. Ao carregar o mapa, seu navegador se conecta ao Google, que recebe informações técnicas como o endereço IP. Os dados do pedido de agendamento não são enviados ao mapa.</p>
           </section>

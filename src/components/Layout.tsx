@@ -1,3 +1,6 @@
+import ThemeSwitch from './ThemeSwitch';
+import Payments from './Payments';
+import { attendanceUrl } from '../lib/attendance';
 import { useScrollReveal } from './useScrollReveal';
 import { readChoices, selectionState, selectionQuery } from '../lib/service-menu';
 import { media } from '../lib/media';
@@ -60,13 +63,13 @@ export default function Layout({ children }: LayoutProps) {
     <div className="flex min-h-screen flex-col bg-brand-background">
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
         <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 md:pt-4 lg:px-8">
-          <div className="pointer-events-auto border border-white/10 bg-brand-ink/90 shadow-2xl shadow-black/20 backdrop-blur-xl">
-            <div className="flex h-16 items-center justify-between px-3 md:h-[72px] md:px-6">
+          <div className="pointer-events-auto site-bar">
+            <div className="flex h-16 items-center justify-between px-2 md:px-5">
               <Link to="/" className="flex min-w-0 items-center gap-3" onClick={() => setMobileMenuOpen(false)}>
-                <img src="/brand/vanessa-braz.webp" width="60" height="60" alt="" className="rounded-full size-[54px] shrink-0 md:size-[60px]" />
+                <img src="/brand/vanessa-braz.webp" width="60" height="60" alt="" className="rounded-full size-[46px] shrink-0 md:size-[52px]" />
                 <span className="min-w-0">
-                  <span className="block truncate font-display text-lg font-light text-white md:text-xl">Vanessa Braz</span>
-                  <span className="hidden text-[10px] uppercase tracking-[0.24em] text-white/70 sm:block">Beleza & Autoestima</span>
+                  <span className="block truncate font-display text-lg font-light text-brand-text md:text-xl">Vanessa Braz</span>
+                  <span className="hidden text-[10px] uppercase tracking-[0.24em] text-brand-muted sm:block">Beleza & Autoestima</span>
                 </span>
               </Link>
 
@@ -79,8 +82,8 @@ export default function Layout({ children }: LayoutProps) {
                       state={link.to === '/agendar' || link.to === '/servicos' ? state : undefined}
                       to={link.to === '/agendar' ? bookingPath : link.to === '/servicos' ? servicesPath : link.to}
                       aria-current={active ? 'page' : undefined}
-                      className={`px-4 py-2 text-xs uppercase tracking-[0.14em] transition-colors ${
-                        active ? 'bg-white/10 text-white' : 'text-white/75 hover:bg-white/[0.06] hover:text-white'
+                      className={`px-3 py-3 text-xs uppercase tracking-[0.14em] transition-colors ${
+                        active ? 'bg-brand-surface text-brand-text' : 'text-brand-muted hover:bg-brand-surface hover:text-brand-text'
                       }`}
                     >
                       {link.label}
@@ -89,19 +92,20 @@ export default function Layout({ children }: LayoutProps) {
                 })}
               </nav>
 
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5 md:gap-3">
+                <ThemeSwitch />
                 <Link
                   state={state} to={bookingPath}
                   onClick={() => setMobileMenuOpen(false)}
                   aria-current={location.pathname === '/agendar' ? 'page' : undefined}
-                  className="hidden items-center border border-brand-accent/50 bg-brand-accent px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-brand-ink transition hover:bg-brand-secondary sm:inline-flex"
+                  className="hidden items-center border border-brand-accent/50 primary-link px-5 py-2.5 text-xs font-semibold uppercase tracking-[0.12em] text-brand-primary transition  sm:inline-flex"
                 >
                   Agendar
                 </Link>
                 <button
                   ref={menuButton}
                   onClick={() => setMobileMenuOpen((open) => !open)}
-                  className="p-3 text-white/85 transition hover:bg-white/10 hover:text-white lg:hidden"
+                  className="p-3 text-brand-muted transition hover:bg-brand-surface hover:text-brand-text lg:hidden"
                   aria-label={mobileMenuOpen ? 'Fechar menu' : 'Abrir menu'}
                   aria-expanded={mobileMenuOpen}
                 >
@@ -111,7 +115,7 @@ export default function Layout({ children }: LayoutProps) {
             </div>
 
             {mobileMenuOpen && (
-              <div className="animate-fade-in max-h-[calc(100dvh-100px)] overflow-y-auto border-t border-white/10 bg-brand-night lg:hidden">
+              <div className="animate-fade-in max-h-[calc(100dvh-100px)] overflow-y-auto border-t border-brand-text/10 bg-brand-cream lg:hidden">
                 <nav className="p-3" aria-label="Navegação mobile">
                   {navLinks.map((link) => (
                     <Link
@@ -119,12 +123,12 @@ export default function Layout({ children }: LayoutProps) {
                       state={link.to === '/agendar' || link.to === '/servicos' ? state : undefined}
                       to={link.to === '/agendar' ? bookingPath : link.to === '/servicos' ? servicesPath : link.to}
                       onClick={() => setMobileMenuOpen(false)}
-                      className={`flex items-center justify-between border-b border-white/[0.06] px-3 py-3.5 text-sm transition-colors last:border-b-0 ${
-                        isActive(link.to) ? 'text-brand-secondary' : 'text-white/65 hover:text-white'
+                      className={`flex items-center justify-between border-b border-brand-text/[0.06] px-3 py-3.5 text-sm transition-colors last:border-b-0 ${
+                        isActive(link.to) ? 'text-brand-wine' : 'text-brand-muted hover:text-brand-text'
                       }`}
                     >
                       {link.label}
-                      <span aria-hidden className="text-white/60">↗</span>
+                      <span aria-hidden className="text-brand-muted">↗</span>
                     </Link>
                   ))}
                 </nav>
@@ -139,63 +143,62 @@ export default function Layout({ children }: LayoutProps) {
         {children}
       </main>
 
-      <footer className="bg-brand-ink text-white" role="contentinfo">
-        <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 md:py-20 lg:px-8">
-          <div className="grid grid-cols-1 gap-12 md:grid-cols-12">
-            <div className="md:col-span-5">
-              <div className="mb-6 flex items-center gap-3">
+      <footer className="site-footer" role="contentinfo">
+        <div className="mx-auto max-w-7xl px-4 pt-12 pb-20 sm:px-6 md:pt-14 md:pb-10 lg:px-8">
+          <div className="footer-grid grid grid-cols-1 gap-8 md:grid-cols-12">
+            <div className="footer-identity md:col-span-4 lg:col-span-3">
+              <div className="flex items-center gap-3">
                 <img src="/brand/vanessa-braz.webp" width="68" height="68" className="rounded-full" alt="" loading="lazy" />
                 <div>
                   <h2 className="font-display text-2xl font-light">Vanessa Braz</h2>
-                  <p className="text-[10px] uppercase tracking-[0.24em] text-white/65">Beleza & Autoestima</p>
+                  <p className="text-[10px] uppercase tracking-[0.24em] text-brand-muted">Beleza & Autoestima</p>
                 </div>
               </div>
-              <p className="max-w-md text-sm leading-relaxed text-white/70">
-                Portfólio visual, contato e agendamento pelos canais oficiais. A Vanessa informa os valores pelo WhatsApp após o agendamento.
-              </p>
             </div>
 
-            <div className="md:col-span-3">
-              <h3 className="mb-6 text-[10px] uppercase tracking-[0.24em] text-brand-secondary/70">Navegação</h3>
+            <div className="md:col-span-2">
+              <h3 className="mb-6 text-[10px] uppercase tracking-[0.24em] text-brand-wine">Navegação</h3>
               <ul className="space-y-3 text-sm">
-                <li><Link state={state} to={servicesPath} className="text-white/60 transition hover:text-white">Serviços</Link></li>
-                <li><Link to="/galeria" className="text-white/60 transition hover:text-white">Galeria</Link></li>
-                <li><Link state={state} to={bookingPath} className="text-white/60 transition hover:text-white">Agendar</Link></li>
-                <li><Link to="/contato" className="text-white/60 transition hover:text-white">Contato</Link></li>
+                <li><Link state={state} to={servicesPath} className="text-brand-muted transition hover:text-brand-text">Serviços</Link></li>
+                <li><Link to="/galeria" className="text-brand-muted transition hover:text-brand-text">Galeria</Link></li>
+                <li><Link state={state} to={bookingPath} className="text-brand-muted transition hover:text-brand-text">Agendar</Link></li>
+                <li><Link to="/contato" className="text-brand-muted transition hover:text-brand-text">Contato</Link></li>
               </ul>
             </div>
 
-            <div className="md:col-span-4">
-              <h3 className="mb-6 text-[10px] uppercase tracking-[0.24em] text-brand-secondary/70">Contato</h3>
-              <ul className="space-y-3 text-sm text-white/60">
+            <Payments />
+
+            <div className="md:col-span-6 lg:col-span-4">
+              <h3 className="mb-6 text-[10px] uppercase tracking-[0.24em] text-brand-wine">Contato</h3>
+              <ul className="space-y-3 text-sm text-brand-muted">
                 {isPublicHandleConfigured(businessInfo.instagram) && (
                   <li>
-                    <a href={businessInfo.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-2 transition hover:text-white">
+                    <a href={businessInfo.instagramUrl} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-2 transition hover:text-brand-text">
                       <Instagram size={15} className="shrink-0" />
                       <span className="[overflow-wrap:anywhere]">{businessInfo.instagram}</span>
                     </a>
                   </li>
                 )}
                 <li>
-                  <a href={businessPhoneUrl} className="inline-flex max-w-full items-center gap-2 transition hover:text-white">
+                  <a href={businessPhoneUrl} className="inline-flex max-w-full items-center gap-2 transition hover:text-brand-text">
                     <Phone size={15} /> {businessInfo.phone}
                   </a>
                 </li>
                 <li>
-                  <a href={businessMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-2 transition hover:text-white">
+                  <a href={businessMapsUrl} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-2 transition hover:text-brand-text">
                     <MapPin className="shrink-0" size={15} /> {businessInfo.address}, {businessInfo.city} – {businessInfo.state}
                   </a>
                 </li>
-                <li className="pt-2 text-xs text-white/65">Disponibilidade: confirme pelos canais oficiais.</li>
+                <li className="pt-2 text-xs text-brand-muted">Disponibilidade: confirme pelos canais oficiais.</li>
               </ul>
             </div>
           </div>
 
-          <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-8 md:flex-row">
-            <p className="text-xs text-white/60">© {new Date().getFullYear()} Vanessa Braz — Beleza & Autoestima.</p>
+          <div className="mt-9 flex flex-col items-center justify-between gap-4 border-t border-brand-text/10 pt-8 md:flex-row">
+            <p className="text-xs text-brand-muted">© {new Date().getFullYear()} Vanessa Braz — Beleza & Autoestima.</p>
             <div className="flex items-center gap-6">
-              <Link to="/politica-de-privacidade" className="text-xs text-white/60 transition hover:text-white/65">Privacidade</Link>
-              <Link to="/termos" className="text-xs text-white/60 transition hover:text-white/65">Termos</Link>
+              <Link to="/politica-de-privacidade" className="text-xs text-brand-muted transition hover:text-brand-muted">Privacidade</Link>
+              <Link to="/termos" className="text-xs text-brand-muted transition hover:text-brand-muted">Termos</Link>
             </div>
           </div>
         </div>
@@ -203,7 +206,7 @@ export default function Layout({ children }: LayoutProps) {
 
       {isWhatsAppConfigured(businessInfo.whatsapp) && (
         <a
-          href={`https://wa.me/${businessInfo.whatsapp}?text=${encodeURIComponent('Olá! Gostaria de informações sobre agendamento.')}`}
+          href={attendanceUrl(businessInfo.whatsapp, 'VBINICIO')}
           target="_blank"
           rel="noopener noreferrer"
           className="whatsapp-float fixed z-40 grid place-items-center rounded-full bg-[#137653] text-white shadow-lg transition hover:bg-[#095d41]"

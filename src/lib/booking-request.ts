@@ -28,6 +28,7 @@ export function buildBookingRequestMessage(input: BookingRequestMessageInput): s
     '',
     'Aguardo a confirmação da disponibilidade. Obrigado(a)!',
     'Origem: Site Vanessa Braz',
+    '[VBPEDIDO]',
   ].join('\n');
 }
 

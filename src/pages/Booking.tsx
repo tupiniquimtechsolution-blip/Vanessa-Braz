@@ -96,7 +96,7 @@ export default function Booking() {
     <div className="booking-page mx-auto max-w-6xl px-4 sm:px-8">
       <p className="salon-kicker">Agendamento</p>
       <h1 className="salon-title">Qual o melhor <em>dia para você?</em></h1>
-      <p className="mt-4 max-w-2xl text-[#66585d]">Escolha um dia e um horário de preferência. A Vanessa confirma a disponibilidade pelo WhatsApp ou Instagram.</p>
+      <p className="mt-4 max-w-2xl text-brand-muted">Escolha um dia e um horário de preferência. A Vanessa confirma a disponibilidade pelo WhatsApp ou Instagram.</p>
       <div className="booking-spread">
         <BookingCalendar today={minDate} date={date} choose={setDate} />
         <section className="booking-details" aria-label="Seu pedido">
@@ -174,7 +174,7 @@ export default function Booking() {
               <Instagram size={19} />Copiar mensagem e abrir Instagram
             </button>
           )}
-          <p className="mt-4 text-sm text-[#514449]">Os valores serão informados pelo WhatsApp após o agendamento.</p>
+          <p className="mt-4 text-sm text-brand-muted">Os valores serão informados pelo WhatsApp após o agendamento.</p>
         </section>
       </div>
     </div>

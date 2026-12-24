@@ -21,3 +21,7 @@ https://github.com/tupiniquimtechsolution-blip/Vanessa-Braz/blob/6bf8a704c4dc95f
 
 ## Continuação da versão B
 Base B escolhida pelo proprietário. Marca localizada no acervo original. Ajustes visuais, seleção de imagens, galeria horizontal e solicitação por tema na branch do PR #9. Consulte [handoff da revisão](../docs/handoffs/VANESSA-B-20261223.md) e os checks do HEAD. Produção e homologação continuam pendentes.
+
+## 24/12/2026 · Temas e canais
+
+Revisão de prévia solicitada pelo proprietário. [Checkpoint dos temas](../docs/handoffs/VANESSA-TEMAS-20261224.md) e [roteiro dos canais](../docs/ATENDIMENTO-WHATSAPP-INSTAGRAM.md). O PR #9 acompanha os testes remotos. Agendamento manual mantido.
