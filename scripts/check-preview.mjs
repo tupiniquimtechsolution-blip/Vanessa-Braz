@@ -1,6 +1,7 @@
 import { get as httpGet } from 'node:http';
 import { get as httpsGet } from 'node:https';
 import { assets, verifyBytes } from './public-assets.mjs';
+import { headers as expectedHeaders } from './site-security.mjs';
 
 const [address, commit] = process.argv.slice(2);
 if (!address || !/^[a-f0-9]{40}$/.test(commit || '')) {
@@ -21,6 +22,12 @@ async function get(path, type) {
   const response = await new Promise((resolve, reject) => {
     request(url, { headers, signal }, resolve).on('error', reject);
   });
+  for (const [key, value] of Object.entries(expectedHeaders)) {
+    if (response.headers[key.toLowerCase()] !== value) {
+      response.resume();
+      throw new Error('Cabeçalho ausente ou divergente em ' + path + ' — ' + key);
+    }
+  }
   const mime = response.headers['content-type'] || '';
   if (response.statusCode !== 200 || !mime.includes(type)) {
     response.resume();
@@ -34,7 +41,7 @@ const revision = JSON.parse((await get('/revision.json', 'application/json')).to
 if (revision.project !== 'vanessa-braz' || revision.commit !== commit || revision.files !== assets.length) {
   throw new Error('A hospedagem não corresponde ao commit solicitado.');
 }
-const routes = ['/', '/agendar', '/servicos', '/servicos/cabelos', '/servicos/unhas', '/servicos/depilacao', '/galeria', '/contato', '/termos', '/politica-de-privacidade'];
+const routes = ['/', '/agendar', '/servicos', '/servicos/cabelos', '/servicos/unhas', '/servicos/depilacao', '/galeria', '/contato', '/localizacao', '/termos', '/politica-de-privacidade'];
 const bundles = await Promise.all(routes.map(async path => {
   const html = (await get(path, 'text/html')).toString();
   const script = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
@@ -43,6 +50,9 @@ const bundles = await Promise.all(routes.map(async path => {
 }));
 if (new Set(bundles).size !== 1) throw new Error('As rotas apontam para versões diferentes.');
 await get(bundles[0], 'javascript');
+const css = (await get('/', 'text/html')).toString().match(/href="(\/assets\/[^"]+\.css)"/)?.[1];
+if (!css) throw new Error('Estilos ausentes');
+await get(css, 'text/css');
 for (let i = 0; i < assets.length; i += 4) {
   await Promise.all(assets.slice(i, i + 4).map(async ({ path, sha256 }) => {
     verifyBytes(await get('/' + path, 'image/'), sha256, path);

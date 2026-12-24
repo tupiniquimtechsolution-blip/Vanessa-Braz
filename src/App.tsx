@@ -10,7 +10,7 @@ import GalleryPage from './pages/Gallery';
 
 function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter useTransitions={false}>
       <Routes>
         <Route path="/" element={<Layout><Home /></Layout>} />
         <Route path="/servicos" element={<Layout><Services /></Layout>} />

@@ -9,9 +9,9 @@ build/
 
 # Environment
 .env
-.env.local
-.env.production
-.env.*.local
+.env.*
+!.env.example
+_drive_*
 .dev.vars
 .dev.vars.*
 

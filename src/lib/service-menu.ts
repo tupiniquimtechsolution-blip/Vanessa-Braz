@@ -83,7 +83,7 @@ const includes: Record<string, string[]> = {
 };
 
 export function readChoices(params: URLSearchParams, state?: unknown) {
-  const requested = new Set(params.getAll('servico'));
+  const requested = new Set(params.getAll('servico').filter(id => !waxing.has(id)));
   if (Array.isArray(state)) for (const id of state) if (waxing.has(id)) requested.add(id);
   const redundant = new Set(options.filter(item => requested.has(item.id)).flatMap(item => includes[item.id] ?? []));
   return options.filter(({ id }) => requested.has(id) && !redundant.has(id));

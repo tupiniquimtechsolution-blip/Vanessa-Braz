@@ -139,7 +139,7 @@ export default function Booking() {
             </>
           )}
           <label className="booking-field">Seu nome
-            <input type="text" autoComplete="name" maxLength={100} value={name} onChange={e => setName(e.target.value)}
+            <input type="text" autoComplete="given-name" maxLength={100} value={name} onChange={e => setName(e.target.value)}
               placeholder="Como podemos te chamar?" />
           </label>
           <div className="booking-notice" aria-live="polite">

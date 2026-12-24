@@ -24,6 +24,16 @@ export default function Layout({ children }: LayoutProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const location = useLocation();
   useScrollReveal(location.pathname);
+  useEffect(() => {
+    const titles: Record<string, string> = {
+      '/': 'Beleza & Autoestima', '/galeria': 'Galeria de cabelos e unhas',
+      '/servicos': 'Serviços', '/servicos/cabelos': 'Cabelos', '/servicos/unhas': 'Unhas',
+      '/servicos/depilacao': 'Depilação', '/contato': 'Contato', '/localizacao': 'Localização',
+      '/agendar': 'Pedir horário', '/termos': 'Termos de uso',
+      '/politica-de-privacidade': 'Política de privacidade',
+    };
+    document.title = (titles[location.pathname] ?? 'Página não encontrada') + ' | Vanessa Braz';
+  }, [location.pathname]);
 
   const menuButton = useRef<HTMLButtonElement>(null);
 
@@ -61,6 +71,7 @@ export default function Layout({ children }: LayoutProps) {
 
   return (
     <div className="flex min-h-screen flex-col bg-brand-background">
+      <a href="#conteudo" className="skip-content">Pular para o conteúdo</a>
       <header className="pointer-events-none fixed inset-x-0 top-0 z-50">
         <div className="mx-auto max-w-7xl px-3 pt-3 sm:px-5 md:pt-4 lg:px-8">
           <div className="pointer-events-auto site-bar">
@@ -138,7 +149,7 @@ export default function Layout({ children }: LayoutProps) {
         </div>
       </header>
 
-      <main className="site-content flex-1" role="main"
+      <main id="conteudo" tabIndex={-1} className="site-content flex-1" role="main"
         style={{ '--salon-photo': `url("${media.environment[2]}")` } as React.CSSProperties}>
         {children}
       </main>

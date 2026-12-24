@@ -1,6 +1,8 @@
 # CHANGELOG
 
 ## Unreleased
+### 2026-12-24 · Segurança da prévia
+- Dependências revisadas, isolamento do ambiente, controles de resposta, validação do pacote e práticas de manutenção em SECURITY.md.
 
 ### 2026-12-24 · Prévia do salão
 - Tema pastel e escuro, escala responsiva, cantos arredondados e favicon circular.

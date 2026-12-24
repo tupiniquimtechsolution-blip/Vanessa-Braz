@@ -43,7 +43,7 @@ export function isValidBookingRequest(input: BookingRequestMessageInput, minDate
   if (!name || name.length > 100 || !service || service.length > Math.min(serviceLimit, 1024)) return false;
   const hasControl = (value: string) => Array.from(value).some((char) => {
     const code = char.charCodeAt(0);
-    return code <= 31 || code === 127 || code === 0x2028 || code === 0x2029;
+    return code <= 31 || (code >= 127 && code <= 159) || (code >= 0x2028 && code <= 0x202e) || (code >= 0x2066 && code <= 0x2069);
   });
   if (hasControl(name) || hasControl(service)) return false;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(input.date) || input.date < minDate) return false;
