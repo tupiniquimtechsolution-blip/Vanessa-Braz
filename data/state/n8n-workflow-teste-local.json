@@ -1,0 +1,194 @@
+{
+  "name": "Vanessa Braz - TESTE local (webhook simulado)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "vb-teste",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "id": "vt-webhook-0001",
+      "name": "Webhook simulado",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "vb-teste-local-0001",
+      "notes": "URL de produção: http://localhost:5678/webhook/vb-teste"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "const out = [];\nfor (const { json: item } of $input.all()) {\n  const body = item?.body ?? item;\n  for (const entry of body.entry || []) {\n    for (const change of entry.changes || []) {\n      if (change?.value) out.push({ json: { ...change.value, field: change.field || 'messages' } });\n    }\n  }\n}\nreturn out;"
+      },
+      "id": "vt-extrair-0002",
+      "name": "Extrair evento Meta",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Nó \"Normalizar mensagem\" (Code, Run Once for All Items).\n// O WhatsApp Trigger entrega um item por evento, com a lista \"messages\".\n// Devolve um item por mensagem recente de texto ou de mídia.\n// Ignora eventos de status (sem \"messages\") e mensagens com mais de 24 h.\n\nconst MEDIA = ['audio', 'image', 'video', 'document'];\nconst out = [];\n\nfor (const { json: event } of $input.all()) {\n  const messages = Array.isArray(event.messages) ? event.messages : [];\n  if (!messages.length) continue;\n\n  const profile = event.contacts && event.contacts[0] && event.contacts[0].profile;\n  const name = (profile && profile.name) || '';\n  const phoneNumberId = (event.metadata && event.metadata.phone_number_id) || '';\n\n  for (const msg of messages) {\n    const ageHours = (Date.now() / 1000 - Number(msg.timestamp)) / 3600;\n    if (ageHours >= 24) continue;\n\n    const from = String(msg.from || '');\n    if (!from) continue;\n\n    const type = String(msg.type || '');\n    const base = { from, name, phoneNumberId, messageId: String(msg.id || '') };\n\n    if (type === 'text') {\n      const text = String((msg.text && msg.text.body) || '').trim();\n      if (text) out.push({ json: Object.assign(base, { text, isMedia: false }) });\n    } else if (MEDIA.indexOf(type) >= 0) {\n      out.push({ json: Object.assign(base, { text: '', isMedia: true }) });\n    }\n  }\n}\n\nreturn out;\n"
+      },
+      "id": "vt-normalizar-0003",
+      "name": "Normalizar mensagem",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "// Nó \"Roteiro de atendimento\" (Code, Run Once for All Items).\n// Regras de docs/ATENDIMENTO-WHATSAPP-INSTAGRAM.md para os gatilhos do site\n// Vanessa Braz: VBINICIO, VBVISITA, VBSERVICOS, VBCONTATO e VBPEDIDO.\n// Estado por telefone em $getWorkflowStaticData('global').chats[from].\n// Modos: bot (menu), pedido (coleta de dados) e humano (robô em silêncio).\n// Devolve um item por resposta: { from, phoneNumberId, reply, pedido?, aviso? }.\n// \"pedido\" vai no item quando o pedido é concluído e \"aviso\" quando a Vanessa\n// precisa ser avisada pelo Telegram (pedido concluído ou atendimento humano).\n\n// Troque pelos links definitivos depois da homologação do domínio do salão.\nconst LINK_SERVICOS = 'https://3fa1b31b-vanessa-braz.tupiniquim-techsolution.workers.dev/servicos';\nconst LINK_AGENDAR = 'https://3fa1b31b-vanessa-braz.tupiniquim-techsolution.workers.dev/agendar';\nconst ENDERECO =\n  'Rua Redenção, 88, Chácara Tatuapé, São Paulo. Veja como chegar em https://share.google/c0KTAUclhurOzrbkd';\n\nconst MENU =\n  'Olá! Sou a assistente virtual da Vanessa. O que você gostaria de fazer?\\n\\nDigite 1 para serviços, 2 para agendar, 3 para pagamentos, 4 para endereço ou 5 para falar com a Vanessa.\\n\\nPara sair, escreva FIM.';\nconst R_SERVICOS =\n  'Fazemos cabelos, unhas e depilação. Veja as opções em ' + LINK_SERVICOS + '. Se preferir, me conte o que deseja fazer.';\nconst R_VISITA =\n  'Você pode escolher vários serviços na mesma visita. Abra o calendário em ' + LINK_AGENDAR + ' ou me diga o serviço, o dia e o horário que prefere.';\nconst R_PAGAMENTO =\n  'Aceitamos Pix, Visa e Mastercard no crédito e no débito. O pagamento é no salão. Quer agendar ou falar com a Vanessa?';\nconst R_ENDERECO = ENDERECO + ' Quer agendar ou falar com a Vanessa?';\nconst R_CONTATO = 'Vou deixar sua conversa com a Vanessa. Se quiser, escreva sua dúvida aqui.';\nconst R_HUMANO =\n  'A Vanessa vai acompanhar seu pedido por aqui. Aguarde a confirmação de qualquer mudança no horário.';\nconst R_FIM =\n  'Até logo! Encerramos o atendimento automático. Seus pedidos e horários permanecem como estão.';\nconst R_INVALIDO = 'Não entendi. ' + MENU;\nconst R_RECEBIDO =\n  'Recebi seu pedido. A Vanessa vai verificar a disponibilidade e responder por aqui com a confirmação e os valores.';\nconst R_MIDIA = 'Por aqui eu leio só mensagens de texto. Para falar com a Vanessa, digite 5.';\n\nconst TAGS = ['VBINICIO', 'VBVISITA', 'VBSERVICOS', 'VBCONTATO', 'VBPEDIDO'];\n\n// Comandos são comparados sem acento, sem diferença de maiúscula e só quando\n// a mensagem inteira é o comando.\nconst CMDS = {\n  servicos: ['1', 'SERVICO', 'SERVICOS'],\n  agendar: ['2', 'AGENDAR', 'AGENDAMENTO'],\n  pagamento: ['3', 'PAGAMENTO', 'PAGAMENTOS', 'PIX'],\n  endereco: ['4', 'ENDERECO', 'ONDE FICA'],\n  humano: ['5', 'VANESSA', 'ATENDENTE'],\n  transferir: ['VALOR', 'VALORES', 'PRECO', 'REMARCAR', 'CANCELAR', 'CANCELAR HORARIO'],\n  fim: ['FIM', 'ENCERRAR'],\n  menu: ['MENU', 'OI', 'OLA'],\n};\n\nconst ASK = {\n  nome: 'Qual é o seu nome?',\n  servico: 'Qual serviço você deseja fazer?',\n  data: 'Qual dia você prefere? Use o formato dia/mês/ano, por exemplo 30/12/2026.',\n  horario: 'Qual horário você prefere nesse dia? Use o formato hora:minuto, por exemplo 14:00.',\n};\n\nfunction norm(s) {\n  return String(s)\n    .normalize('NFD')\n    .replace(/[\\u0300-\\u036f]/g, '')\n    .toUpperCase()\n    .replace(/\\s+/g, ' ')\n    .trim();\n}\nfunction validText(v, max) {\n  return v.length > 0 && v.length <= max;\n}\nfunction normalizeTime(v) {\n  // Aceita 14, 14h, 14:00 e 14h30.\n  const m = v.match(/^(\\d{1,2})(?:[:hH](\\d{2})?)?$/);\n  if (!m) return '';\n  const h = Number(m[1]);\n  const mm = m[2] || '00';\n  const mi = Number(mm);\n  if (h > 23 || mi > 59) return '';\n  return String(h).padStart(2, '0') + ':' + mm;\n}\nfunction validTime(v) {\n  return normalizeTime(v) !== '';\n}\nfunction validDate(v) {\n  const m = v.match(/^(\\d{1,2})\\/(\\d{1,2})\\/(\\d{4})$/);\n  if (!m) return false;\n  const d = Number(m[1]);\n  const mo = Number(m[2]);\n  const y = Number(m[3]);\n  const dt = new Date(Date.UTC(y, mo - 1, d));\n  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return false;\n  // Data de hoje no fuso de São Paulo (UTC-3, sem horário de verão).\n  const now = new Date(Date.now() - 3 * 3600 * 1000);\n  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());\n  return dt.getTime() >= today;\n}\n\nfunction parsePedido(src) {\n  const rows = String(src).split('\\n');\n  const pick = (labels) => {\n    for (let i = 0; i < rows.length; i++) {\n      const r = rows[i].trim();\n      const idx = r.indexOf(':');\n      if (idx <= 0) continue;\n      const label = norm(r.slice(0, idx));\n      if (labels.indexOf(label) >= 0) return r.slice(idx + 1).trim();\n    }\n    return '';\n  };\n  return {\n    nome: pick(['NOME']),\n    servico: pick(['SERVICO']),\n    data: pick(['DATA']),\n    horario: pick(['HORARIO']),\n  };\n}\n\nfunction nextStep(p) {\n  if (!validText(p.nome || '', 100)) return 'nome';\n  if (!validText(p.servico || '', 160)) return 'servico';\n  if (!validDate(p.data || '')) return 'data';\n  if (!validTime(p.horario || '')) return 'horario';\n  return '';\n}\n\nfunction formatPhone(from) {\n  const d = String(from).replace(/\\D/g, '');\n  if (d.length === 13) return '+' + d.slice(0, 2) + ' (' + d.slice(2, 4) + ') ' + d.slice(4, 9) + '-' + d.slice(9);\n  if (d.length === 12) return '+' + d.slice(0, 2) + ' (' + d.slice(2, 4) + ') ' + d.slice(4, 8) + '-' + d.slice(8);\n  return '+' + d;\n}\n\nfunction shortText(s) {\n  const t = String(s).replace(/\\s+/g, ' ').trim();\n  return t.length > 200 ? t.slice(0, 200) + '...' : t;\n}\n\n// ---------------------------------------------------------------------------\n\nconst store = $getWorkflowStaticData('global');\nif (!store.chats) store.chats = {};\nconst chats = store.chats;\n\n// Mantém o estado pequeno: guarda só as 500 conversas mais recentes.\nconst ids = Object.keys(chats);\nif (ids.length > 600) {\n  ids.sort((a, b) => (chats[a].at || 0) - (chats[b].at || 0));\n  for (const id of ids.slice(0, ids.length - 500)) delete chats[id];\n}\n\nconst result = [];\n\nfor (const { json: item } of $input.all()) {\n  const from = String(item.from || '');\n  if (!from) continue;\n  const phoneNumberId = String(item.phoneNumberId || '');\n\n  const chat = chats[from] || (chats[from] = { mode: 'bot' });\n  if (item.messageId && chat.lastId === item.messageId) continue;\n  if (item.messageId) chat.lastId = item.messageId;\n  chat.at = Date.now();\n\n  const out = [];\n  let pedido = null;\n  let aviso = '';\n  const say = (text) => out.push(text);\n\n  const reset = (mode) => {\n    chat.mode = mode || 'bot';\n    chat.step = '';\n    chat.pedido = {};\n  };\n\n  const completePedido = () => {\n    pedido = chat.pedido;\n    reset('humano');\n    say(R_RECEBIDO);\n    aviso =\n      'Novo pedido pelo WhatsApp\\n' +\n      'Cliente: ' + pedido.nome + '\\n' +\n      'Telefone: ' + formatPhone(from) + '\\n' +\n      'Serviço: ' + pedido.servico + '\\n' +\n      'Data: ' + pedido.data + '\\n' +\n      'Horário: ' + pedido.horario + '\\n\\n' +\n      'Confirme a disponibilidade com o cliente. O robô não confirma horário nem valor.';\n  };\n\n  const notifyHuman = (motivo, texto) => {\n    aviso =\n      'Cliente pediu atendimento com a Vanessa no WhatsApp\\n' +\n      'Cliente: ' + (item.name || 'sem nome') + '\\n' +\n      'Telefone: ' + formatPhone(from) + '\\n' +\n      'Motivo: ' + motivo +\n      (texto ? '\\nMensagem: ' + shortText(texto) : '');\n  };\n\n  const startPedido = (p) => {\n    chat.pedido = {\n      nome: validText(p.nome || '', 100) ? p.nome : '',\n      servico: validText(p.servico || '', 160) ? p.servico : '',\n      data: validDate(p.data || '') ? p.data : '',\n      horario: validTime(p.horario || '') ? normalizeTime(p.horario) : '',\n    };\n    chat.mode = 'pedido';\n    chat.step = nextStep(chat.pedido);\n    if (chat.step) say(ASK[chat.step]);\n    else completePedido();\n  };\n\n  const handle = () => {\n    if (item.isMedia) {\n      if (chat.mode !== 'humano') say(R_MIDIA);\n      return;\n    }\n\n    const raw = String(item.text || '').replace(/\\r/g, '').trim();\n    if (!raw) return;\n\n    // 1. Marcador do site (lido só na última linha inteira).\n    const lines = raw.split('\\n').map((l) => l.trim()).filter((l) => l.length > 0);\n    const last = lines.length ? lines[lines.length - 1] : '';\n    const marker = last.match(/^\\[([A-Z]+)\\]$/);\n    const tag = marker && TAGS.indexOf(marker[1]) >= 0 ? marker[1] : '';\n    const body = tag ? lines.slice(0, -1).join('\\n') : raw;\n\n    if (tag === 'VBPEDIDO') return startPedido(parsePedido(body));\n    if (tag === 'VBCONTATO') {\n      reset('humano');\n      say(R_CONTATO);\n      notifyHuman('botão de contato do site');\n      return;\n    }\n    if (tag === 'VBINICIO') {\n      reset();\n      say(MENU);\n      return;\n    }\n    if (tag === 'VBVISITA') {\n      reset();\n      say(R_VISITA);\n      return;\n    }\n    if (tag === 'VBSERVICOS') {\n      reset();\n      say(R_SERVICOS);\n      return;\n    }\n\n    // 2. Comandos que valem em qualquer estado.\n    const cmd = norm(raw);\n    const isCmd = (key) => CMDS[key].indexOf(cmd) >= 0;\n\n    if (isCmd('fim')) {\n      reset('humano');\n      say(R_FIM);\n      return;\n    }\n    if (isCmd('menu')) {\n      reset();\n      say(MENU);\n      return;\n    }\n\n    // 3. Conversa com a Vanessa: robô em silêncio até MENU ou marcador do site.\n    if (chat.mode === 'humano') return;\n\n    if (isCmd('humano')) {\n      reset('humano');\n      say(R_CONTATO);\n      notifyHuman('pediu para falar com a Vanessa');\n      return;\n    }\n    if (isCmd('transferir')) {\n      reset('humano');\n      say(R_HUMANO);\n      notifyHuman('assunto que a Vanessa responde (valor, remarcação ou cancelamento)', raw);\n      return;\n    }\n\n    // 4. Resposta a uma pergunta pendente do pedido (uma pergunta por etapa).\n    if (chat.step) {\n      const step = chat.step;\n      const val = raw.trim();\n      if (step === 'nome' && validText(val, 100)) chat.pedido.nome = val;\n      else if (step === 'servico' && validText(val, 160)) chat.pedido.servico = val;\n      else if (step === 'data' && validDate(val)) chat.pedido.data = val;\n      else if (step === 'horario' && validTime(val)) chat.pedido.horario = normalizeTime(val);\n      else {\n        say('Não entendi. ' + ASK[step]);\n        return;\n      }\n      const next = nextStep(chat.pedido);\n      if (next) {\n        chat.step = next;\n        say(ASK[next]);\n      } else {\n        completePedido();\n      }\n      return;\n    }\n\n    // 5. Menu e palavras-chave.\n    if (isCmd('servicos')) {\n      reset();\n      say(R_SERVICOS);\n      return;\n    }\n    if (isCmd('agendar')) {\n      reset();\n      say(R_VISITA);\n      return;\n    }\n    if (isCmd('pagamento')) {\n      reset();\n      say(R_PAGAMENTO);\n      return;\n    }\n    if (isCmd('endereco')) {\n      reset();\n      say(R_ENDERECO);\n      return;\n    }\n\n    // 6. Qualquer outra mensagem: repete o menu sem confirmar nada.\n    reset();\n    say(R_INVALIDO);\n  };\n\n  handle();\n\n  for (const reply of out) {\n    const json = { from, phoneNumberId, reply };\n    // O pedido completo vai junto na saída para a equipe ver no histórico e notificar.\n    if (pedido) json.pedido = pedido;\n    if (aviso) json.aviso = aviso;\n    result.push({ json });\n  }\n}\n\nreturn result;\n"
+      },
+      "id": "vt-roteiro-0004",
+      "name": "Roteiro de atendimento",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(it => ({ json: { ensaio: 'resposta ao cliente pelo WhatsApp', para: it.json.from, texto: it.json.reply } }));"
+      },
+      "id": "vt-ensaio-cliente-0005",
+      "name": "Ensaio resposta ao cliente",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "vt-aviso-preenchido",
+              "leftValue": "={{ $json.aviso || '' }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "vt-filtrar-0006",
+      "name": "Tem aviso?",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        880,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "jsCode": "return $input.all().map(it => ({ json: { ensaio: 'aviso à Vanessa pelo Telegram', texto: it.json.aviso, pedido: it.json.pedido || null } }));"
+      },
+      "id": "vt-ensaio-vanessa-0007",
+      "name": "Ensaio aviso à Vanessa",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1100,
+        220
+      ]
+    }
+  ],
+  "connections": {
+    "Webhook simulado": {
+      "main": [
+        [
+          {
+            "node": "Extrair evento Meta",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extrair evento Meta": {
+      "main": [
+        [
+          {
+            "node": "Normalizar mensagem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalizar mensagem": {
+      "main": [
+        [
+          {
+            "node": "Roteiro de atendimento",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Roteiro de atendimento": {
+      "main": [
+        [
+          {
+            "node": "Ensaio resposta ao cliente",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Tem aviso?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tem aviso?": {
+      "main": [
+        [
+          {
+            "node": "Ensaio aviso à Vanessa",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "America/Sao_Paulo"
+  }
+}

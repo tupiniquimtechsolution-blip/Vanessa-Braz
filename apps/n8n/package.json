@@ -1,0 +1,9 @@
+{
+  "name": "ai-lab-n8n-local",
+  "version": "1.0.0",
+  "private": true,
+  "description": "n8n local do AI LAB USB para o fluxo WhatsApp do salao Vanessa Braz",
+  "dependencies": {
+    "n8n": "1.123.112"
+  }
+}
