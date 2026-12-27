@@ -1,0 +1,50 @@
+import { ArrowRight, Camera } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { galleryImages } from '../lib/media';
+import Gallery from '../components/Gallery';
+
+export default function GalleryPage() {
+  return (
+    <div className="salon-sections bg-brand-background">
+      <section className="salon-grid bg-brand-surface text-brand-text">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 md:py-14 lg:px-8">
+          <div className="max-w-3xl">
+            <div className="mb-6 flex items-center gap-3 text-brand-wine">
+              <Camera size={19} />
+              <p className="text-[10px] uppercase tracking-[0.24em]">Portfólio</p>
+            </div>
+            <h1 className="font-display text-5xl font-light leading-[1.02] md:text-6xl">Cabelos e unhas</h1>
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-brand-muted md:text-lg">
+              Toque em uma foto para ampliar. Deslize ou use as setas para ver outros trabalhos.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="bg-brand-background py-8 md:py-12">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+          <Gallery images={galleryImages} allowGrid />
+          <div className="mx-auto mt-20 max-w-2xl border-t border-brand-text/10 pt-10 text-center">
+            <p className="text-sm leading-relaxed text-brand-muted">
+              Gostou de um resultado? Leve a foto como referência e converse com a Vanessa sobre o que você tem em mente.
+            </p>
+            <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+              <Link
+                to="/agendar"
+                className="inline-flex items-center justify-center gap-2 primary-link px-7 py-4 text-sm font-medium text-brand-text transition"
+              >
+                Agendar horário <ArrowRight size={16} />
+              </Link>
+              <Link
+                to="/"
+                className="inline-flex items-center justify-center gap-2 border border-brand-text/15 px-7 py-4 text-sm text-brand-text transition hover:border-brand-wine hover:text-brand-wine"
+              >
+                Voltar ao início
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  );
+}

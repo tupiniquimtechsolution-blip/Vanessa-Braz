@@ -1,0 +1,202 @@
+{
+  "escova-comum": {
+    "description": "Finalização com escova e secador.",
+    "path": "media/menu/escova-comum.webp",
+    "sha256": "e9197f888e154421edc6f7afaf670589d615821771b38950739396bab1de7843"
+  },
+  "escova-progressiva": {
+    "description": "Alisamento dos fios com progressiva.",
+    "group": "escada"
+  },
+  "prancha": {
+    "description": "Finalização dos fios com prancha.",
+    "path": "media/menu/prancha.webp",
+    "sha256": "cfe19a65911d1f727d80b710e1ee55e4b24726c63d921bab291a1b926d27e192"
+  },
+  "corte": {
+    "description": "Ajuste do comprimento ou do formato.",
+    "group": "camadas"
+  },
+  "lavagem": {
+    "description": "Higienização dos cabelos.",
+    "path": "media/menu/lavagem.webp",
+    "sha256": "bd53348ad78042daa67e0639feceeb92104e8d119753def75042c0fc1e15b453"
+  },
+  "hidratacao": {
+    "description": "Tratamento de hidratação dos fios.",
+    "path": "media/menu/hidratacao.webp",
+    "sha256": "1cf446be34f92cd5967dfb5b5fb91cbc49b713d961d2f6233159189a04a0b231"
+  },
+  "mao": {
+    "description": "Cuidado com as unhas das mãos.",
+    "group": "rose"
+  },
+  "pe": {
+    "description": "Cuidado com as unhas dos pés.",
+    "path": "media/menu/pe.webp",
+    "sha256": "0c10349dec14524b89e49c78e2b846ff69c11a9dfb20d7ac333e83136249e43b"
+  },
+  "pe-e-mao": {
+    "description": "Manicure e pedicure na mesma visita.",
+    "path": "media/menu/pe-e-mao.webp",
+    "sha256": "d2d8b099be80b285a307aa7efb0c59b0a96905ddaa9a906c2a6a2b1280d2f6b2"
+  },
+  "esmaltacao-tradicional": {
+    "description": "Aplicação de esmalte tradicional.",
+    "group": "liso"
+  },
+  "esmaltacao-em-gel": {
+    "description": "Aplicação de esmalte em gel.",
+    "path": "media/menu/esmaltacao-em-gel.webp",
+    "sha256": "838a69c5ea46e9717911d9b9d1a853e8098ef72d3654c9195ed634ac192c1e7d"
+  },
+  "mao-gel": {
+    "description": "Manicure com esmaltação em gel.",
+    "group": "vermelho"
+  },
+  "fibra-vidro": {
+    "description": "Extensão das unhas com fibra de vidro.",
+    "path": "media/menu/fibra-vidro.webp",
+    "sha256": "31fcff2be7d98f26f3fc1ad895a3c5acf17e56f10e86bb6931ea551ddf933646"
+  },
+  "molde-f1": {
+    "description": "Extensão das unhas com molde F1.",
+    "path": "media/menu/molde-f1.webp",
+    "sha256": "f448cb168668fe2807a6ba668c6732dc2e747563f594ba3d06af510315d9117b"
+  },
+  "manutencao-alongamento": {
+    "description": "Ajuste do alongamento existente.",
+    "path": "media/menu/manutencao-alongamento.webp",
+    "sha256": "0c2b696e768219d630e0e950d0bd872259ab47cc2a8a48cd5533c65b25b68ba5"
+  },
+  "banho-gel": {
+    "description": "Camada de gel sobre a unha natural.",
+    "path": "media/menu/banho-gel.webp",
+    "sha256": "209d92072ef09415a1ac321692a9024fae19d63af98a3c1bda8a4dbc8d2e05a8"
+  },
+  "manutencao-banho": {
+    "description": "Retoque do banho de gel.",
+    "path": "media/menu/manutencao-banho.webp",
+    "sha256": "a5504e6a237b6f7324d20ee934db503e994c9d971c0386225476e5a1b794fcee"
+  },
+  "blindagem-de-unhas": {
+    "description": "Cobertura da unha natural sem extensão.",
+    "path": "media/menu/blindagem-de-unhas.webp",
+    "sha256": "589c5cc3cfb220fe5f48ed35cfde9f6a475cf0bc1f222265002cd190c306412b"
+  },
+  "manutencao-externa": {
+    "description": "Para unhas feitas por outra profissional.",
+    "group": "nude"
+  },
+  "unha-fibra": {
+    "description": "Aplicação de fibra em uma única unha.",
+    "path": "media/menu/unha-fibra.webp",
+    "sha256": "34ca065a926bc05007618b16c5d34fb6c0cf3082eeb8c31459b154f0fe8d4434"
+  },
+  "remover-alongamento": {
+    "description": "Retirada da extensão das unhas.",
+    "path": "media/menu/remover-alongamento.webp",
+    "sha256": "da74b91201eb71a73dd11a35fa9bd4b30dbc92ce6a9320f1840e1ac2bf295ce8"
+  },
+  "remover-banho": {
+    "description": "Retirada da camada de gel.",
+    "path": "media/menu/remover-banho.webp",
+    "sha256": "2753901caede3510698357fcdaead4b28f30d46791e59ce6c1450510bd80e937"
+  },
+  "remover-blindagem": {
+    "description": "Retirada da cobertura de blindagem.",
+    "group": "escuro"
+  },
+  "d01": {
+    "description": "Depilação dos braços.",
+    "wax": 2
+  },
+  "d02": {
+    "description": "Depilação da região das axilas.",
+    "path": "media/menu/d02.webp",
+    "sha256": "019812e46479a8da688987c7fbeec404205f4a942d1371f1b254152ecffd72ca"
+  },
+  "d03": {
+    "description": "Pernas e coxas, em toda a extensão.",
+    "path": "media/menu/d03.webp",
+    "sha256": "b114824a2585181b77c5fd7c40fc010c041de2e90e655f643570b6d3fb2a23cc"
+  },
+  "d04": {
+    "description": "Depilação de parte da perna.",
+    "path": "media/menu/d04.webp",
+    "sha256": "5ae17cb052d7515a6d2ffbda3c5437bdbf1c81790410580733abf7eb2104c1b3"
+  },
+  "d05": {
+    "description": "Parte superior das pernas.",
+    "path": "media/menu/d05.webp",
+    "sha256": "5d0e27857572b5f3cc783008f108866ca4e17b1c90d5048888b943bac0d820ad"
+  },
+  "d06": {
+    "description": "Região acima do lábio superior.",
+    "path": "media/menu/d06.webp",
+    "sha256": "060e37c3c158fa266c23250e267ef5381bbf4b192b1bb663119dd229162650ea"
+  },
+  "d07": {
+    "description": "Depilação facial.",
+    "path": "media/menu/d07.webp",
+    "sha256": "2da83960ba0e90fab33c4cc3bbb38e2243002f2669a5c7328af3d4029ae1244c"
+  },
+  "d08": {
+    "description": "Depilação da região nasal.",
+    "path": "media/menu/d08.webp",
+    "sha256": "3fb0ebd00c51be209de58d7116162a2845489d3afbc7655b6fec99fc753cf88e"
+  },
+  "d09": {
+    "description": "Região abaixo do lábio inferior.",
+    "path": "media/menu/d09.webp",
+    "sha256": "9597dbf8d1d33ac1320f1758966289c87fbee5add49866d982b50220fe32e978"
+  },
+  "d10": {
+    "description": "Contorno das sobrancelhas.",
+    "path": "media/menu/d10.webp",
+    "sha256": "c399be552c567b7e69820c28c44790cd5386d2dc49cbd1da6a7ec368e68d4d38"
+  },
+  "d11": {
+    "description": "Depilação da região da testa.",
+    "path": "media/menu/d11.webp",
+    "sha256": "a02f6d79e4a441c001820ca5dc720cbaf6236adf653c00ee6452bac367bba323"
+  },
+  "d12": {
+    "description": "Depilação da região abdominal.",
+    "path": "media/menu/d12.webp",
+    "sha256": "ff91cb3842174d158e679622baefa01fb8ba29d0b966c6d654ea891b2c3184ec"
+  },
+  "d13": {
+    "description": "Depilação da região das costas.",
+    "path": "media/menu/d13.webp",
+    "sha256": "621d54e5c591523cd2c97d68b551eacb233668feb1260e03cb440d28137579a1"
+  },
+  "d14": {
+    "description": "Depilação da região dos seios.",
+    "path": "media/menu/d14.webp",
+    "sha256": "12d1eb2ba71c69e5b0d975994bb2a6d807af4adedfeb925956d508c451f68bf9"
+  },
+  "d15": {
+    "description": "Área ao redor do umbigo.",
+    "path": "media/menu/d15.webp",
+    "sha256": "6dcb0ae237d9828ac356cb71b6b0045a0362befa64bfc584068f8053062557ee"
+  },
+  "d16": {
+    "description": "Depilação do contorno da virilha.",
+    "path": "media/menu/d16.webp",
+    "sha256": "7b21b80f040e6f773a10950149417ad4a507308aa181dbfd1b5b455b37bcb7a0"
+  },
+  "d17": {
+    "description": "Depilação completa da virilha.",
+    "path": "media/menu/d17.webp",
+    "sha256": "a96a6b081059d304d89a096468c719a8a581c302d95f683e692cc51233d2c0cf"
+  },
+  "d18": {
+    "description": "Depilação da região dos glúteos.",
+    "wax": 3
+  },
+  "d19": {
+    "description": "Depilação da região perianal.",
+    "wax": 1
+  }
+}

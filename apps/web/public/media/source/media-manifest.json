@@ -2,10 +2,10 @@
   "source": "Google Drive public folder",
   "source_url": "https://drive.google.com/drive/folders/16dGWA3s7DInFaQQ1y76Sij8SWNpfEbMI?usp=sharing",
   "imported_at_utc": "2026-09-12T15:24:22.405828+00:00",
-  "expected_files": 185,
-  "downloaded_files": 185,
+  "expected_files": 182,
+  "downloaded_files": 182,
   "failed_files": 0,
-  "images": 157,
+  "images": 154,
   "videos": 28,
   "other": 0,
   "failures": [],
@@ -467,28 +467,12 @@
       "sha256": "ac4229320e4a5279279726e22f730369414e1acda368a390b9f429a9b08384ff"
     },
     {
-      "original_name": "WhatsApp Image 2026-09-12 at 10.26.51 (2).jpeg",
-      "repository_path": "apps/web/public/media/source/images/WhatsApp Image 2026-09-12 at 10.26.51 (2).jpeg",
-      "category": "image",
-      "mime_type": "image/jpeg",
-      "size_bytes": 129973,
-      "sha256": "60ad02c7fa6b76a9e146f9da3f8ad3541ac86efafd65b9e9a21fb7b6471fd009"
-    },
-    {
       "original_name": "WhatsApp Image 2026-09-12 at 10.26.51.jpeg",
       "repository_path": "apps/web/public/media/source/images/WhatsApp Image 2026-09-12 at 10.26.51.jpeg",
       "category": "image",
       "mime_type": "image/jpeg",
       "size_bytes": 167654,
       "sha256": "7310445067521ce1b50b70881bfa878c7d481313df314442cfecb31caf224e28"
-    },
-    {
-      "original_name": "WhatsApp Image 2026-09-12 at 10.26.52 (1).jpeg",
-      "repository_path": "apps/web/public/media/source/images/WhatsApp Image 2026-09-12 at 10.26.52 (1).jpeg",
-      "category": "image",
-      "mime_type": "image/jpeg",
-      "size_bytes": 129050,
-      "sha256": "83e6342fe9dc57d82fa0396c503c4557ed149252c5b9e5a1aef9d345432c385f"
     },
     {
       "original_name": "WhatsApp Image 2026-09-12 at 10.26.52 (2).jpeg",
@@ -505,14 +489,6 @@
       "mime_type": "image/jpeg",
       "size_bytes": 87264,
       "sha256": "ea30035fac88f9d30e3b2c4ea29249647ee2522d2d49026d6bac760a9381254f"
-    },
-    {
-      "original_name": "WhatsApp Image 2026-09-12 at 10.26.52.jpeg",
-      "repository_path": "apps/web/public/media/source/images/WhatsApp Image 2026-09-12 at 10.26.52.jpeg",
-      "category": "image",
-      "mime_type": "image/jpeg",
-      "size_bytes": 128998,
-      "sha256": "6435adabc2edcfc3b2d45c34ab396abfcbc66afc24b7c10a562650ecf9cf3c69"
     },
     {
       "original_name": "WhatsApp Image 2026-09-12 at 10.26.53 (1).jpeg",

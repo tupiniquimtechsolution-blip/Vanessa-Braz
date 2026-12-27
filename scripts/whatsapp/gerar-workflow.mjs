@@ -1,14 +1,26 @@
 // Gera o arquivo importável do n8n a partir dos dois nós Code.
-// Uso: bun scripts/whatsapp/gerar-workflow.mjs
-import { readFileSync, writeFileSync } from 'node:fs';
+// Uso: node scripts/whatsapp/gerar-workflow.mjs
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const root = join(here, '..', '..');
-const normalizar = readFileSync(join(here, 'normalizar-mensagem.js'), 'utf8');
-const roteiro = readFileSync(join(here, 'roteiro-atendimento.js'), 'utf8');
+// Impede que URLs de prévia sejam usadas no fluxo de envio.
+const site = new URL(process.env.VB_SITE_ORIGIN || 'https://invalid.invalid');
+const phoneId = process.env.VB_PHONE_NUMBER_ID || '';
+if (site.protocol !== 'https:' || site.origin !== process.env.VB_SITE_ORIGIN ||
+    !site.hostname.includes('.') || /(^|\.)(workers\.dev|pages\.dev|vercel\.app|localhost|invalid)$/.test(site.hostname) ||
+    !/^\d{1,32}$/.test(phoneId)) {
+  throw new Error('Informe VB_SITE_ORIGIN (origem HTTPS homologada, sem barra final) e VB_PHONE_NUMBER_ID.');
+}
+const normalizar = "const allowed = " + JSON.stringify(phoneId) + ";\n" + readFileSync(join(here, 'normalizar-mensagem.js'), 'utf8')
+  .replace('if (!messages.length', 'if (String(event.metadata?.phone_number_id) !== allowed) continue;\n  if (!messages.length');
+const roteiro = readFileSync(join(here, 'roteiro-atendimento.js'), 'utf8')
+  .replaceAll('https://standalone-atendimento-20261227-vanessa-braz.tupiniquim-techsolution.workers.dev', site.origin);
+if (roteiro.includes('workers.dev') || !normalizar.includes('!== allowed')) throw new Error('Revise o roteiro e o filtro de conta.');
 
+await import('./verificar-runtime.mjs');
 const workflow = {
   name: 'Vanessa Braz - Respostas automaticas WhatsApp',
   active: false,
@@ -53,7 +65,7 @@ const workflow = {
       parameters: {
         resource: 'message',
         operation: 'send',
-        phoneNumberId: 'SELECIONE_O_NUMERO_DO_SALAO',
+        phoneNumberId: phoneId,
         recipientPhoneNumber: '={{ $json.from }}',
         messageType: 'text',
         textBody: '={{ $json.reply }}',
@@ -150,16 +162,9 @@ const workflow = {
       parameters: {
         fromEmail: 'SELECIONE_O_EMAIL_QUE_ENVIA',
         toEmail: 'SELECIONE_O_EMAIL_DA_EQUIPE',
-        subject: '=Novo pedido pelo WhatsApp - {{ $json.pedido.nome }}',
+        subject: 'Novo pedido pelo WhatsApp',
         emailFormat: 'text',
-        text:
-          '=Novo pedido pelo WhatsApp\n\n' +
-          'Nome: {{ $json.pedido.nome }}\n' +
-          'Telefone: +{{ $json.from }} (https://wa.me/{{ $json.from }})\n' +
-          'Serviço: {{ $json.pedido.servico }}\n' +
-          'Data: {{ $json.pedido.data }}\n' +
-          'Horário: {{ $json.pedido.horario }}\n\n' +
-          'O robô não confirma horário nem valor. Confirme a disponibilidade com o cliente.',
+        text: 'Novo pedido. Confira a caixa do WhatsApp do salão.',
         options: {
           appendAttribution: false,
         },
@@ -198,6 +203,10 @@ const workflow = {
   },
   settings: {
     executionOrder: 'v1',
+    saveDataErrorExecution: 'none',
+    saveDataSuccessExecution: 'none',
+    saveManualExecutions: false,
+    saveExecutionProgress: false,
     timezone: 'America/Sao_Paulo',
   },
   pinData: {},
@@ -206,6 +215,7 @@ const workflow = {
   },
 };
 
-const outPath = join(root, 'data', 'state', 'n8n-workflow-vanessa-braz.json');
+const outPath = join(root, 'runtime', 'n8n-workflow-vanessa-braz.json');
+mkdirSync(dirname(outPath), { recursive: true });
 writeFileSync(outPath, JSON.stringify(workflow, null, 2) + '\n', 'utf8');
 console.log('Gerado: ' + outPath);
