@@ -40,26 +40,48 @@ jobs:
           from pathlib import Path
           items = json.loads(Path('_drive_listing.json').read_text(encoding='utf-8'))
           from urllib.parse import urlparse
+          import hashlib, shutil
           approved = json.loads(Path('apps/web/public/media/source/media-manifest.json').read_text())['files']
-          names = {row['original_name']: row for row in approved}
+          names = {row['original_name']: row['sha256'] for row in approved}
           if not names or len(names) != len(approved):
               raise SystemExit('Invalid approved inventory')
+          archive = json.loads(Path('scripts/drive-archive.json').read_text())
+          active = json.loads(Path('scripts/drive-selection.json').read_text())['items']
+          for row in active:
+              name = row['original']
+              if name in archive or names.get(name, row['sha256']) != row['sha256']:
+                  raise SystemExit('Active media requires a verified Drive source')
+              names[name] = row['sha256']
           seen = set()
           selected = []
           for entry in items:
-              name = Path(entry['path']).name
+              name = entry['path']
               if name not in names:
                   continue
               url = urlparse(entry['url'])
               if (name in seen or url.scheme != 'https' or url.netloc != 'drive.google.com'
-                      or Path(name).suffix.lower() not in ('.jpg', '.jpeg', '.webp', '.png', '.mp4')):
+                      or Path(name).name != name or Path(name).suffix.lower() not in ('.jpg', '.jpeg', '.webp', '.png', '.mp4')):
                   raise SystemExit('Invalid or duplicate media')
               seen.add(name)
-              selected.append({'path': name, 'url': entry['url'], 'sha256': names[name]['sha256']})
-          if seen != set(names):
+              selected.append({'path': name, 'url': entry['url'], 'sha256': names[name]})
+          absent = names.keys() - seen
+          if not absent.issubset(archive) or not archive.keys() <= names.keys():
               raise SystemExit('Approved inventory incomplete')
+          # Only exact historical copies listed in the reviewed archive may fill a known gap.
+          target = Path('_drive_import')
+          target.mkdir(exist_ok=False)
+          for row in approved:
+              name = row['original_name']
+              if name not in absent:
+                  continue
+              source = Path(row['repository_path'])
+              if (source.name != name or source.is_symlink() or not source.resolve().is_relative_to(
+                      Path('apps/web/public/media/source').resolve()) or archive[name] != names[name]
+                      or hashlib.sha256(source.read_bytes()).hexdigest() != archive[name]):
+                  raise SystemExit('Unverified historical original')
+              shutil.copyfile(source, target / name)
           Path('_drive_listing.json').write_text(json.dumps(selected), encoding='utf-8')
-          print(f'Approved files: {len(selected)}')
+          print(f'Approved Drive files: {len(selected)}. Verified historical copies: {len(absent)}')
           PY
 
       - name: Download Drive files in parallel
@@ -157,6 +179,11 @@ jobs:
           listing = json.loads(Path('_drive_listing.json').read_text(encoding='utf-8'))
           failures = json.loads(Path('_drive_failures.json').read_text(encoding='utf-8'))
 
+          approved = json.loads(Path('apps/web/public/media/source/media-manifest.json').read_text())['files']
+          expected = {f['original_name']: f['sha256'] for f in approved}
+          for name, digest in expected.items():
+              if hashlib.sha256((source / name).read_bytes()).hexdigest() != digest:
+                  raise SystemExit('Inventory digest mismatch')
           # Preparar a cópia em separado. A origem permanece intacta até a validação.
           root = Path('_drive_stage')
           root.mkdir(exist_ok=False)
@@ -179,6 +206,8 @@ jobs:
 
           files = []
           for path in sorted(p for p in source.rglob('*') if p.is_file()):
+              if path.name not in expected:
+                  continue  # Logo validated independently, outside the historic inventory.
               mime, _ = mimetypes.guess_type(path.name)
               mime = mime or 'application/octet-stream'
               if mime.startswith('image/'):
@@ -205,7 +234,9 @@ jobs:
               'source': 'Google Drive public folder',
               'source_url': 'https://drive.google.com/drive/folders/16dGWA3s7DInFaQQ1y76Sij8SWNpfEbMI?usp=sharing',
               'imported_at_utc': datetime.now(timezone.utc).isoformat(),
-              'expected_files': len(listing),
+              'expected_files': len(expected),
+              'verified_from_drive': sum(1 for f in listing if f['path'] in expected),
+              'verified_from_repository': len(expected) - sum(1 for f in listing if f['path'] in expected),
               'downloaded_files': len(files),
               'failed_files': len(failures),
               'images': sum(item['category'] == 'image' for item in files),
@@ -257,6 +288,7 @@ jobs:
       - name: Reconcile verified files without deleting originals
         run: |
           set -euo pipefail
+          node scripts/check-drive.mjs _drive_import
           cp -R _drive_stage/. "$MEDIA_ROOT/"
           node --input-type=module <<'JS'
           import { assets, verifyBytes } from './scripts/public-assets.mjs';
