@@ -1,11 +1,6 @@
 name: Import Google Drive media
 
 on:
-  push:
-    branches:
-      - main
-    paths:
-      - .github/workflows/import-drive-media.yml
   workflow_dispatch:
 
 permissions:
@@ -26,7 +21,7 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -44,9 +39,49 @@ jobs:
           import json
           from pathlib import Path
           items = json.loads(Path('_drive_listing.json').read_text(encoding='utf-8'))
-          if not items:
-              raise SystemExit('Google Drive folder inventory is empty.')
-          print(f'Google Drive inventory: {len(items)} files')
+          from urllib.parse import urlparse
+          import hashlib, shutil
+          approved = json.loads(Path('apps/web/public/media/source/media-manifest.json').read_text())['files']
+          names = {row['original_name']: row['sha256'] for row in approved}
+          if not names or len(names) != len(approved):
+              raise SystemExit('Invalid approved inventory')
+          archive = json.loads(Path('scripts/drive-archive.json').read_text())
+          active = json.loads(Path('scripts/drive-selection.json').read_text())['items']
+          for row in active:
+              name = row['original']
+              if name in archive or names.get(name, row['sha256']) != row['sha256']:
+                  raise SystemExit('Active media requires a verified Drive source')
+              names[name] = row['sha256']
+          seen = set()
+          selected = []
+          for entry in items:
+              name = entry['path']
+              if name not in names:
+                  continue
+              url = urlparse(entry['url'])
+              if (name in seen or url.scheme != 'https' or url.netloc != 'drive.google.com'
+                      or Path(name).name != name or Path(name).suffix.lower() not in ('.jpg', '.jpeg', '.webp', '.png', '.mp4')):
+                  raise SystemExit('Invalid or duplicate media')
+              seen.add(name)
+              selected.append({'path': name, 'url': entry['url'], 'sha256': names[name]})
+          absent = names.keys() - seen
+          if not absent.issubset(archive) or not archive.keys() <= names.keys():
+              raise SystemExit('Approved inventory incomplete')
+          # Only exact historical copies listed in the reviewed archive may fill a known gap.
+          target = Path('_drive_import')
+          target.mkdir(exist_ok=False)
+          for row in approved:
+              name = row['original_name']
+              if name not in absent:
+                  continue
+              source = Path(row['repository_path'])
+              if (source.name != name or source.is_symlink() or not source.resolve().is_relative_to(
+                      Path('apps/web/public/media/source').resolve()) or archive[name] != names[name]
+                      or hashlib.sha256(source.read_bytes()).hexdigest() != archive[name]):
+                  raise SystemExit('Unverified historical original')
+              shutil.copyfile(source, target / name)
+          Path('_drive_listing.json').write_text(json.dumps(selected), encoding='utf-8')
+          print(f'Approved Drive files: {len(selected)}. Verified historical copies: {len(absent)}')
           PY
 
       - name: Download Drive files in parallel
@@ -55,6 +90,7 @@ jobs:
           from __future__ import annotations
 
           import json
+          import hashlib
           import subprocess
           import time
           from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -89,10 +125,11 @@ jobs:
                           stderr=subprocess.STDOUT,
                           timeout=120,
                       )
-                      if proc.returncode == 0 and valid(target):
+                      if (proc.returncode == 0 and valid(target)
+                              and hashlib.sha256(target.read_bytes()).hexdigest() == entry['sha256']):
                           print(f'OK [{index}/{len(listing)}] {relative}')
                           return None
-                      last_error = (proc.stdout or '').strip()[-1200:]
+                      last_error = 'download or digest mismatch'
                   except subprocess.TimeoutExpired:
                       last_error = 'gdown timed out after 120 seconds'
                   target.unlink(missing_ok=True)
@@ -116,6 +153,8 @@ jobs:
                   if result:
                       failures.append(result)
 
+          if failures:
+              raise SystemExit('Incomplete download or unexpected content. No commit.')
           failures.sort(key=lambda item: item['path'])
           Path('_drive_failures.json').write_text(
               json.dumps(failures, ensure_ascii=False, indent=2) + '\n',
@@ -137,12 +176,17 @@ jobs:
           from pathlib import Path
 
           source = Path('_drive_import')
-          root = Path('apps/web/public/media/source')
           listing = json.loads(Path('_drive_listing.json').read_text(encoding='utf-8'))
           failures = json.loads(Path('_drive_failures.json').read_text(encoding='utf-8'))
 
-          if root.exists():
-              shutil.rmtree(root)
+          approved = json.loads(Path('apps/web/public/media/source/media-manifest.json').read_text())['files']
+          expected = {f['original_name']: f['sha256'] for f in approved}
+          for name, digest in expected.items():
+              if hashlib.sha256((source / name).read_bytes()).hexdigest() != digest:
+                  raise SystemExit('Inventory digest mismatch')
+          # Preparar a cópia em separado. A origem permanece intacta até a validação.
+          root = Path('_drive_stage')
+          root.mkdir(exist_ok=False)
           images = root / 'images'
           videos = root / 'videos'
           other = root / 'other'
@@ -162,6 +206,8 @@ jobs:
 
           files = []
           for path in sorted(p for p in source.rglob('*') if p.is_file()):
+              if path.name not in expected:
+                  continue  # Logo validated independently, outside the historic inventory.
               mime, _ = mimetypes.guess_type(path.name)
               mime = mime or 'application/octet-stream'
               if mime.startswith('image/'):
@@ -174,7 +220,7 @@ jobs:
               shutil.copy2(path, destination)
               files.append({
                   'original_name': path.name,
-                  'repository_path': destination.as_posix(),
+                  'repository_path': (Path('apps/web/public/media/source') / destination.relative_to(root)).as_posix(),
                   'category': category,
                   'mime_type': mime,
                   'size_bytes': destination.stat().st_size,
@@ -188,7 +234,9 @@ jobs:
               'source': 'Google Drive public folder',
               'source_url': 'https://drive.google.com/drive/folders/16dGWA3s7DInFaQQ1y76Sij8SWNpfEbMI?usp=sharing',
               'imported_at_utc': datetime.now(timezone.utc).isoformat(),
-              'expected_files': len(listing),
+              'expected_files': len(expected),
+              'verified_from_drive': sum(1 for f in listing if f['path'] in expected),
+              'verified_from_repository': len(expected) - sum(1 for f in listing if f['path'] in expected),
               'downloaded_files': len(files),
               'failed_files': len(failures),
               'images': sum(item['category'] == 'image' for item in files),
@@ -221,6 +269,35 @@ jobs:
           }, indent=2))
           PY
 
+      - name: Verify complete transfer
+        run: |
+          python <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path('_drive_stage/media-manifest.json').read_text(encoding='utf-8'))
+          if manifest['failed_files']:
+              print('Files that still need a retry:')
+              for item in manifest['failures']:
+                  print(f"- {item['path']}")
+              raise SystemExit(2)
+          if manifest['downloaded_files'] != manifest['expected_files']:
+              raise SystemExit('Drive inventory and imported file counts differ.')
+          print(f"Complete transfer verified: {manifest['downloaded_files']} files.")
+          PY
+
+      - name: Reconcile verified files without deleting originals
+        run: |
+          set -euo pipefail
+          node scripts/check-drive.mjs _drive_import
+          cp -R _drive_stage/. "$MEDIA_ROOT/"
+          node --input-type=module <<'JS'
+          import { assets, verifyBytes } from './scripts/public-assets.mjs';
+          import { readFileSync } from 'node:fs';
+          const files = JSON.parse(readFileSync('_drive_stage/media-manifest.json')).files;
+          for (const f of files) verifyBytes(readFileSync(f.repository_path), f.sha256, f.repository_path);
+          for (const f of assets) verifyBytes(readFileSync('apps/web/public/' + f.path), f.sha256, f.path);
+          JS
+
       - name: Commit imported media
         run: |
           set -euo pipefail
@@ -231,21 +308,5 @@ jobs:
             echo "No media changes to commit."
           else
             git commit -m "assets(media): import Vanessa Braz media from Google Drive"
-            git push origin HEAD:main
+            git push origin "HEAD:refs/heads/media/review-${{ github.run_id }}-${{ github.run_attempt }}"
           fi
-
-      - name: Verify complete transfer
-        run: |
-          python <<'PY'
-          import json
-          from pathlib import Path
-          manifest = json.loads(Path('apps/web/public/media/source/media-manifest.json').read_text(encoding='utf-8'))
-          if manifest['failed_files']:
-              print('Files that still need a retry:')
-              for item in manifest['failures']:
-                  print(f"- {item['path']}")
-              raise SystemExit(2)
-          if manifest['downloaded_files'] != manifest['expected_files']:
-              raise SystemExit('Drive inventory and imported file counts differ.')
-          print(f"Complete transfer verified: {manifest['downloaded_files']} files.")
-          PY

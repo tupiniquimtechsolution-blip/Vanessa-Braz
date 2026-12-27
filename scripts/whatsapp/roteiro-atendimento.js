@@ -1,24 +1,24 @@
 // Nó "Roteiro de atendimento" (Code, Run Once for All Items).
 // Regras de docs/ATENDIMENTO-WHATSAPP-INSTAGRAM.md para os gatilhos do site
 // Vanessa Braz: VBINICIO, VBVISITA, VBSERVICOS, VBCONTATO e VBPEDIDO.
-// Estado por telefone em $getWorkflowStaticData('global').chats[from].
+// Estado por telefone em $getWorkflowStaticData('global').chats[conta:telefone].
 // Modos: bot (menu), pedido (coleta de dados) e humano (robô em silêncio).
 // Devolve um item por resposta: { from, phoneNumberId, reply, pedido?, aviso? }.
 // "pedido" vai no item quando o pedido é concluído e "aviso" quando a Vanessa
 // precisa ser avisada pelo Telegram (pedido concluído ou atendimento humano).
 
 // Troque pelos links definitivos depois da homologação do domínio do salão.
-const LINK_SERVICOS = 'https://3fa1b31b-vanessa-braz.tupiniquim-techsolution.workers.dev/servicos';
-const LINK_AGENDAR = 'https://3fa1b31b-vanessa-braz.tupiniquim-techsolution.workers.dev/agendar';
+const LINK_SERVICOS = 'https://standalone-atendimento-20261227-vanessa-braz.tupiniquim-techsolution.workers.dev/servicos';
+const LINK_AGENDAR = 'https://standalone-atendimento-20261227-vanessa-braz.tupiniquim-techsolution.workers.dev/agendar';
 const ENDERECO =
   'Rua Redenção, 88, Chácara Tatuapé, São Paulo. Veja como chegar em https://share.google/c0KTAUclhurOzrbkd';
 
 const MENU =
   'Olá! Sou a assistente virtual da Vanessa. O que você gostaria de fazer?\n\nDigite 1 para serviços, 2 para agendar, 3 para pagamentos, 4 para endereço ou 5 para falar com a Vanessa.\n\nPara sair, escreva FIM.';
 const R_SERVICOS =
-  'Fazemos cabelos, unhas e depilação. Veja as opções em ' + LINK_SERVICOS + '. Se preferir, me conte o que deseja fazer.';
+  'Fazemos cabelos, unhas e depilação. Veja as opções em ' + LINK_SERVICOS + '. Para iniciar um pedido aqui, digite AGENDAR.';
 const R_VISITA =
-  'Você pode escolher vários serviços na mesma visita. Abra o calendário em ' + LINK_AGENDAR + ' ou me diga o serviço, o dia e o horário que prefere.';
+  'Você pode escolher vários serviços na mesma visita. Abra o calendário em ' + LINK_AGENDAR + ' ou responda às perguntas por aqui.';
 const R_PAGAMENTO =
   'Aceitamos Pix, Visa e Mastercard no crédito e no débito. O pagamento é no salão. Quer agendar ou falar com a Vanessa?';
 const R_ENDERECO = ENDERECO + ' Quer agendar ou falar com a Vanessa?';
@@ -27,7 +27,7 @@ const R_HUMANO =
   'A Vanessa vai acompanhar seu pedido por aqui. Aguarde a confirmação de qualquer mudança no horário.';
 const R_FIM =
   'Até logo! Encerramos o atendimento automático. Seus pedidos e horários permanecem como estão.';
-const R_INVALIDO = 'Não entendi. ' + MENU;
+const R_INVALIDO = MENU;
 const R_RECEBIDO =
   'Recebi seu pedido. A Vanessa vai verificar a disponibilidade e responder por aqui com a confirmação e os valores.';
 const R_MIDIA = 'Por aqui eu leio só mensagens de texto. Para falar com a Vanessa, digite 5.';
@@ -43,14 +43,14 @@ const CMDS = {
   endereco: ['4', 'ENDERECO', 'ONDE FICA'],
   humano: ['5', 'VANESSA', 'ATENDENTE'],
   transferir: ['VALOR', 'VALORES', 'PRECO', 'REMARCAR', 'CANCELAR', 'CANCELAR HORARIO'],
-  fim: ['FIM', 'ENCERRAR'],
-  menu: ['MENU', 'OI', 'OLA'],
+  fim: ['FIM', 'ENCERRAR', 'VBFIM'],
+  menu: ['MENU'],
 };
 
 const ASK = {
   nome: 'Qual é o seu nome?',
   servico: 'Qual serviço você deseja fazer?',
-  data: 'Qual dia você prefere? Use o formato dia/mês/ano, por exemplo 30/12/2026.',
+  data: 'Qual dia você prefere? Use o formato dia/mês/ano, com quatro dígitos no ano.',
   horario: 'Qual horário você prefere nesse dia? Use o formato hora:minuto, por exemplo 14:00.',
 };
 
@@ -63,11 +63,12 @@ function norm(s) {
     .trim();
 }
 function validText(v, max) {
-  return v.length > 0 && v.length <= max;
+  return typeof v === 'string' && v.length > 0 && v.length <= max &&
+    !/[\p{Cc}\u2028-\u202e\u2066-\u2069]/u.test(v);
 }
 function normalizeTime(v) {
   // Aceita 14, 14h, 14:00 e 14h30.
-  const m = v.match(/^(\d{1,2})(?:[:hH](\d{2})?)?$/);
+  const m = v.replace(/[hH]$/, '').match(/^(\d{1,2})(?:[:hH](\d{2}))?$/);
   if (!m) return '';
   const h = Number(m[1]);
   const mm = m[2] || '00';
@@ -75,8 +76,13 @@ function normalizeTime(v) {
   if (h > 23 || mi > 59) return '';
   return String(h).padStart(2, '0') + ':' + mm;
 }
-function validTime(v) {
-  return normalizeTime(v) !== '';
+function validTime(v, date) {
+  const time = normalizeTime(v);
+  if (!time) return false;
+  if (!validDate(date)) return true;
+  const [d, m, y] = date.split('/').map(Number);
+  const [h, minute] = time.split(':').map(Number);
+  return Date.UTC(y, m - 1, d, h + 3, minute) > Date.now();
 }
 function validDate(v) {
   const m = v.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
@@ -95,14 +101,18 @@ function validDate(v) {
 function parsePedido(src) {
   const rows = String(src).split('\n');
   const pick = (labels) => {
+    let value;
     for (let i = 0; i < rows.length; i++) {
       const r = rows[i].trim();
       const idx = r.indexOf(':');
       if (idx <= 0) continue;
       const label = norm(r.slice(0, idx));
-      if (labels.indexOf(label) >= 0) return r.slice(idx + 1).trim();
+      if (labels.includes(label)) {
+        if (value !== undefined) return '';
+        value = r.slice(idx + 1).trim();
+      }
     }
-    return '';
+    return value || '';
   };
   return {
     nome: pick(['NOME']),
@@ -114,22 +124,10 @@ function parsePedido(src) {
 
 function nextStep(p) {
   if (!validText(p.nome || '', 100)) return 'nome';
-  if (!validText(p.servico || '', 160)) return 'servico';
+  if (!validText(p.servico || '', 1024)) return 'servico';
   if (!validDate(p.data || '')) return 'data';
-  if (!validTime(p.horario || '')) return 'horario';
+  if (!validTime(p.horario || '', p.data || '')) return 'horario';
   return '';
-}
-
-function formatPhone(from) {
-  const d = String(from).replace(/\D/g, '');
-  if (d.length === 13) return '+' + d.slice(0, 2) + ' (' + d.slice(2, 4) + ') ' + d.slice(4, 9) + '-' + d.slice(9);
-  if (d.length === 12) return '+' + d.slice(0, 2) + ' (' + d.slice(2, 4) + ') ' + d.slice(4, 8) + '-' + d.slice(8);
-  return '+' + d;
-}
-
-function shortText(s) {
-  const t = String(s).replace(/\s+/g, ' ').trim();
-  return t.length > 200 ? t.slice(0, 200) + '...' : t;
 }
 
 // ---------------------------------------------------------------------------
@@ -138,11 +136,10 @@ const store = $getWorkflowStaticData('global');
 if (!store.chats) store.chats = {};
 const chats = store.chats;
 
-// Mantém o estado pequeno: guarda só as 500 conversas mais recentes.
-const ids = Object.keys(chats);
-if (ids.length > 600) {
-  ids.sort((a, b) => (chats[a].at || 0) - (chats[b].at || 0));
-  for (const id of ids.slice(0, ids.length - 500)) delete chats[id];
+// Limpeza oportunista na próxima execução. Não substitui uma política de retenção.
+const cutoff = Date.now() - 86400000;
+for (const key of Object.keys(chats)) {
+  if (!key.includes(':') || !(chats[key]?.at > cutoff)) delete chats[key];
 }
 
 const result = [];
@@ -152,9 +149,10 @@ for (const { json: item } of $input.all()) {
   if (!from) continue;
   const phoneNumberId = String(item.phoneNumberId || '');
 
-  const chat = chats[from] || (chats[from] = { mode: 'bot' });
-  if (item.messageId && chat.lastId === item.messageId) continue;
-  if (item.messageId) chat.lastId = item.messageId;
+  const key = phoneNumberId + ':' + from;
+  const chat = chats[key] || (chats[key] = { mode: 'bot', recent: [] });
+  if (chat.recent.includes(item.messageId)) continue;
+  chat.recent = [...chat.recent.slice(-31), item.messageId];
   chat.at = Date.now();
 
   const out = [];
@@ -172,35 +170,23 @@ for (const { json: item } of $input.all()) {
     pedido = chat.pedido;
     reset('humano');
     say(R_RECEBIDO);
-    aviso =
-      'Novo pedido pelo WhatsApp\n' +
-      'Cliente: ' + pedido.nome + '\n' +
-      'Telefone: ' + formatPhone(from) + '\n' +
-      'Serviço: ' + pedido.servico + '\n' +
-      'Data: ' + pedido.data + '\n' +
-      'Horário: ' + pedido.horario + '\n\n' +
-      'Confirme a disponibilidade com o cliente. O robô não confirma horário nem valor.';
+    aviso = 'Novo pedido no WhatsApp. Abra a conversa do salão para conferir os dados e a disponibilidade.';
   };
 
-  const notifyHuman = (motivo, texto) => {
-    aviso =
-      'Cliente pediu atendimento com a Vanessa no WhatsApp\n' +
-      'Cliente: ' + (item.name || 'sem nome') + '\n' +
-      'Telefone: ' + formatPhone(from) + '\n' +
-      'Motivo: ' + motivo +
-      (texto ? '\nMensagem: ' + shortText(texto) : '');
+  const notifyHuman = () => {
+    aviso = 'Atendimento humano solicitado. Consulte a caixa do WhatsApp do salão.';
   };
 
-  const startPedido = (p) => {
+  const startPedido = (p, intro = '') => {
     chat.pedido = {
       nome: validText(p.nome || '', 100) ? p.nome : '',
-      servico: validText(p.servico || '', 160) ? p.servico : '',
+      servico: validText(p.servico || '', 1024) ? p.servico : '',
       data: validDate(p.data || '') ? p.data : '',
-      horario: validTime(p.horario || '') ? normalizeTime(p.horario) : '',
+      horario: validTime(p.horario || '', p.data || '') ? normalizeTime(p.horario) : '',
     };
     chat.mode = 'pedido';
     chat.step = nextStep(chat.pedido);
-    if (chat.step) say(ASK[chat.step]);
+    if (chat.step) say(intro + ASK[chat.step]);
     else completePedido();
   };
 
@@ -224,7 +210,7 @@ for (const { json: item } of $input.all()) {
     if (tag === 'VBCONTATO') {
       reset('humano');
       say(R_CONTATO);
-      notifyHuman('botão de contato do site');
+      notifyHuman();
       return;
     }
     if (tag === 'VBINICIO') {
@@ -233,8 +219,7 @@ for (const { json: item } of $input.all()) {
       return;
     }
     if (tag === 'VBVISITA') {
-      reset();
-      say(R_VISITA);
+      startPedido({}, R_VISITA + '\n\n');
       return;
     }
     if (tag === 'VBSERVICOS') {
@@ -261,16 +246,20 @@ for (const { json: item } of $input.all()) {
     // 3. Conversa com a Vanessa: robô em silêncio até MENU ou marcador do site.
     if (chat.mode === 'humano') return;
 
+    if (cmd === 'OI' || cmd === 'OLA') {
+      say(chat.step ? ASK[chat.step] : MENU);
+      return;
+    }
     if (isCmd('humano')) {
       reset('humano');
       say(R_CONTATO);
-      notifyHuman('pediu para falar com a Vanessa');
+      notifyHuman();
       return;
     }
     if (isCmd('transferir')) {
       reset('humano');
       say(R_HUMANO);
-      notifyHuman('assunto que a Vanessa responde (valor, remarcação ou cancelamento)', raw);
+      notifyHuman();
       return;
     }
 
@@ -279,9 +268,9 @@ for (const { json: item } of $input.all()) {
       const step = chat.step;
       const val = raw.trim();
       if (step === 'nome' && validText(val, 100)) chat.pedido.nome = val;
-      else if (step === 'servico' && validText(val, 160)) chat.pedido.servico = val;
+      else if (step === 'servico' && validText(val, 1024)) chat.pedido.servico = val;
       else if (step === 'data' && validDate(val)) chat.pedido.data = val;
-      else if (step === 'horario' && validTime(val)) chat.pedido.horario = normalizeTime(val);
+      else if (step === 'horario' && validTime(val, chat.pedido.data)) chat.pedido.horario = normalizeTime(val);
       else {
         say('Não entendi. ' + ASK[step]);
         return;
@@ -303,8 +292,7 @@ for (const { json: item } of $input.all()) {
       return;
     }
     if (isCmd('agendar')) {
-      reset();
-      say(R_VISITA);
+      startPedido({}, R_VISITA + '\n\n');
       return;
     }
     if (isCmd('pagamento')) {
@@ -325,6 +313,7 @@ for (const { json: item } of $input.all()) {
 
   handle();
 
+
   for (const reply of out) {
     const json = { from, phoneNumberId, reply };
     // O pedido completo vai junto na saída para a equipe ver no histórico e notificar.
@@ -334,4 +323,9 @@ for (const { json: item } of $input.all()) {
   }
 }
 
+const ids = Object.keys(chats);
+if (ids.length > 500) {
+  ids.sort((a, b) => chats[a].at - chats[b].at);
+  for (const id of ids.slice(0, ids.length - 500)) delete chats[id];
+}
 return result;

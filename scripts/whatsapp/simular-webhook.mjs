@@ -6,13 +6,19 @@
 //   --status                       simula evento de status
 // Endereço: VB_WEBHOOK_URL (padrão http://localhost:5678/webhook/vb-teste).
 
-const URL = process.env.VB_WEBHOOK_URL || 'http://localhost:5678/webhook/vb-teste';
+const destination = new URL(process.env.VB_WEBHOOK_URL || 'http://127.0.0.1:5678/webhook/vb-teste');
+if (!['localhost', '127.0.0.1'].includes(destination.hostname) ||
+    destination.protocol !== 'http:' || destination.pathname !== '/webhook/vb-teste' ||
+    destination.username || destination.password || destination.search || destination.hash) {
+  throw new Error('Use apenas o webhook simulado local.');
+}
+destination.hostname = '127.0.0.1';
 
 const raw = process.argv.slice(2);
 const flags = raw.filter(a => a.startsWith('--'));
 const pos = raw.filter(a => !a.startsWith('--'));
 const from = (pos[0] || '').replace(/\D/g, '');
-if (from.length < 10) {
+if (from.length < 10 || from.length > 15) {
   console.log('Uso: simular-webhook.mjs <telefone> [texto|--site=...|--midia|--status] [nome]');
   process.exit(1);
 }
@@ -51,7 +57,7 @@ if (isStatus) {
 } else if (isMidia) {
   message = { from, id: 'wamid.teste.' + Date.now(), timestamp: agora, type: 'image', image: { id: 'TESTE' } };
 } else if (site) {
-  if (!sites[site]) {
+  if (!Object.hasOwn(sites, site)) {
     console.error('Preset --site inválido. Use: ' + Object.keys(sites).join(', '));
     process.exit(1);
   }
@@ -77,10 +83,11 @@ const payload = {
   entry: [{ id: 'TESTE', changes: [{ field: 'messages', value }] }],
 };
 
-const res = await fetch(URL, {
+const res = await fetch(destination, {
+  redirect: 'error', signal: AbortSignal.timeout(10000),
   method: 'POST',
   headers: { 'content-type': 'application/json' },
   body: JSON.stringify(payload),
 });
-console.log('HTTP ' + res.status + ' em ' + URL);
-console.log(await res.text());
+console.log('HTTP ' + res.status + ' no simulador local');
+if (!res.ok) process.exitCode = 1;
