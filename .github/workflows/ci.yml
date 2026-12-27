@@ -47,3 +47,17 @@ jobs:
       - run: npm run test:security
       - run: npm run test:postgres
       - run: npm run build
+
+  n8n-windows:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - name: Auditar e testar apenas o simulador local
+        shell: cmd
+        run: scripts\whatsapp\validar-n8n-local.cmd

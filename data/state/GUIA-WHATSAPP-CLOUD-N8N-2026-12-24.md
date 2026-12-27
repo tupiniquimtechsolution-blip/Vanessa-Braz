@@ -2,10 +2,20 @@
 
 A versão de [24/12](https://github.com/tupiniquimtechsolution-blip/Vanessa-Braz/blob/6ff116fa5f3c126b65afab80d14e957e6d01f04e/data/state/GUIA-WHATSAPP-CLOUD-N8N-2026-12-24.md) registra o teste do agente no Windows. Preserve a instalação e o banco originais. As instruções de ativação, migração, preços e exposição da porta do editor daquele documento estão suspensas. Este ensaio usa somente dados fictícios e não requer conta da Meta, túnel, cartão ou tokens. A agenda segue manual.
 
-## Reproduzir em uma cópia isolada
+## Teste automático no Windows
+
+1. Extraia o ZIP da candidata em uma pasta nova e curta, separada da instalação antiga. Não copie credenciais, banco, arquivos de ambiente ou pastas de dependências.
+2. Use Node.js 24 com npm no PATH ou uma cópia portátil 24 em `runtime\node` dessa pasta. A versão do Node usada pelo site é independente.
+3. No Prompt de Comando, na raiz da cópia nova, execute `scripts\whatsapp\validar-n8n-local.cmd`. A instalação e a auditoria acessam os registros dos pacotes. O atalho recusa substituir uma instalação existente.
+4. Aguarde a linha `PASS n8n 2.50.20 win32` e a conclusão sem erro. O teste importa o JSON de oito nós em uma base temporária, ativa só o simulador nessa base, confere 17 eventos e encerra o processo. Esperam-se 16 respostas, quatro avisos e dois e-mails simulados. Não há disparos. Para repetir na mesma cópia validada, use `node scripts/whatsapp/verificar-runtime.mjs && node scripts/whatsapp/testar-n8n.mjs` no Prompt.
+5. Se falhar, guarde a etapa e o erro sem dados pessoais. Não force atualizações. Mantenha atendimento manual e túnel desligado. Consulte o [registro de segurança](../../docs/handoffs/VANESSA-N8N-SEGURANCA-20261227.md).
+
+Em Linux, na cópia nova com Node 24, execute `cd apps/n8n && npm ci --ignore-scripts --no-audit --no-fund && npm rebuild sqlite3 && cd ../.. && node scripts/whatsapp/verificar-runtime.mjs && node scripts/whatsapp/testar-n8n.mjs`.
+
+## Ensaio manual opcional
 
 1. Na raiz com as dependências do site instaladas, rode `npm test -- tests/integration/atendimento.test.ts`. O teste usa os textos gerados pelo site e os nós Code do JSON. Não precisa do n8n.
-2. Para o ensaio no n8n, confira a versão e a auditoria de apps/n8n separadamente. Os alertas altos e críticos bloqueiam uso externo. Use o ambiente local de testes, sem credenciais. No Windows o atalho `scripts/whatsapp/iniciar-n8n-local.cmd` pressupõe Node em runtime/node e n8n instalado em apps/n8n. Ele limita a escuta a 127.0.0.1. Não importe sobre o fluxo anterior. Desative a cópia anterior de teste se houver conflito de caminho e preserve o backup.
+2. Depois do teste automático, use `scripts\whatsapp\iniciar-n8n-local.cmd` no Windows. O editor escuta localmente e guarda a base em `runtime\n8n-v2-ensaio`. Use apenas em uma cópia limpa, com a porta 5678 livre. Não abra o banco da versão 1 na versão 2.
 3. Rode `node scripts/whatsapp/gerar-workflow-teste.mjs` e importe `data/state/n8n-workflow-teste-local.json`. Confira os oito nós e as três saídas simuladas. Ative apenas essa cópia de teste local para verificar o estado entre chamadas. Use `http://127.0.0.1:5678/webhook/vb-teste`. O caminho webhook-test não é o usado pelo simulador.
 4. Execute os passos abaixo no Prompt de Comando. Com Node no PATH também funciona `node scripts/whatsapp/simular-webhook.mjs 15550000001 --site=inicio`. HTTP 200 indica recepção. Confira as saídas nas execuções do fluxo local. Ao terminar, desative a cópia de ensaio e encerre o processo. Se precisar voltar, restaure a cópia anterior em ambiente isolado.
 

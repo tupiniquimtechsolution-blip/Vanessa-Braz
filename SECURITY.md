@@ -28,6 +28,6 @@ Fontes do projeto e do provedor
 
 ## Atendimento separado
 
-O build e o npm audit da raiz cobrem a vitrine. O ensaio do WhatsApp usa uma árvore separada, com lockfile em apps/n8n. Rode `node scripts/whatsapp/verificar-runtime.mjs` antes de preparar envio ou conectividade externa. Erro de auditoria ou alertas altos e críticos bloqueiam ambos os atalhos. Não publique o editor ou o webhook simulado. O guia de ensaio fica em [data/state](data/state/GUIA-WHATSAPP-CLOUD-N8N-2026-12-24.md).
+O build e o npm audit da raiz cobrem a vitrine. O ensaio do WhatsApp usa uma árvore separada, com lockfile em apps/n8n. Instale em cópia separada com Node 24. Preserve o banco anterior e mantenha fechados o túnel e os canais de saída. Rode `node scripts/whatsapp/verificar-runtime.mjs` antes de preparar envio ou conectividade externa. Erro de auditoria ou alertas altos e críticos bloqueiam ambos os atalhos. Não publique o editor ou o webhook simulado. O guia de ensaio fica em [data/state](data/state/GUIA-WHATSAPP-CLOUD-N8N-2026-12-24.md).
 
 O inventário de origem e o de arquivo histórico são distintos. As únicas cópias aceitas fora da pasta ativa são as previamente relacionadas em `scripts/drive-archive.json`, verificadas com o SHA-256 do inventário original. Nunca inclua uma mídia de uso atual nessa relação. A ausência de qualquer outro arquivo exige revisão. Verifique a procedência e a autorização de uso antes de propor uma mudança de inventário.

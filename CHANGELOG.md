@@ -2,6 +2,7 @@
 
 ## Unreleased
 ### 2026-12-27 · Atendimento
+- n8n 2.50.20 em ambiente de ensaio separado com Node 24, auditoria das dependências e validação automatizada dos 17 eventos.
 - Ensaio isolado do WhatsApp com validação das mensagens da vitrine, avisos genéricos, controle de reenvios e auditoria separada.
 
 ### 2026-12-24 · Segurança da prévia

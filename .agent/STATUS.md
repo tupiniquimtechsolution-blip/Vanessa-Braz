@@ -32,4 +32,4 @@ Revisão de prévia solicitada pelo proprietário. [Checkpoint dos temas](../doc
 
 ## 27/12/2026 · Atendimento
 
-[Conciliação da versão B com o ensaio local](../docs/handoffs/VANESSA-ATENDIMENTO-20261227.md). Operação manual preservada. Ativação externa bloqueada pela auditoria do runtime.
+[Conciliação da versão B com o ensaio local](../docs/handoffs/VANESSA-ATENDIMENTO-20261227.md). Operação manual preservada. A [revisão do n8n](../docs/handoffs/VANESSA-N8N-SEGURANCA-20261227.md) substitui o resultado anterior para o ensaio isolado. Ativação externa continua bloqueada.
