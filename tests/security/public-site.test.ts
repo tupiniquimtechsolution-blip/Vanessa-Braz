@@ -34,7 +34,14 @@ describe('controles da vitrine', () => {
     expect(cloudflareHeaders).not.toMatch(/unsafe-inline|unsafe-eval/);
     expect(headers['Referrer-Policy']).toBe('no-referrer');
     expect(headers['X-Content-Type-Options']).toBe('nosniff');
-    expect(readFileSync('index.html', 'utf8')).not.toMatch(/<script>|<style>/);
+    const html = readFileSync('index.html', 'utf8');
+    const entry = '<script type="module" src="/src/main.tsx"></script>';
+    expect(html).toContain(entry);
+    const inline = /<(?:script|style)\b/i;
+    expect(html.replace(entry, '')).not.toMatch(inline);
+    for (const example of ['<SCRIPT>', '<Style media="screen">', '<ScRiPt type="module">']) {
+      expect(example).toMatch(inline);
+    }
   });
   it('mantém os canais oficiais e não aceita áreas íntimas pela URL', () => {
     expect(businessPhoneUrl).toBe('tel:+' + businessInfo.whatsapp);
